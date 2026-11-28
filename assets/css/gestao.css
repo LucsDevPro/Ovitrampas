@@ -363,3 +363,42 @@ body:not(.ver-det) .tec{display:none!important}
   #relat .cx{break-inside:avoid-page;box-shadow:none;border:1px solid #cfd8e6}
   #relat .btprn{display:none!important}
 }
+/* ===== refino institucional (por último: vale sobre as regras anteriores) ===== */
+body[data-pagina=gestao]{background:#f2f5fa}
+main .cx,main .eqcard,main .gcard,main .faixaRisco,.kpi{background:#fff;border:1px solid #dbe4ef!important;border-radius:12px;box-shadow:0 1px 2px rgba(0,26,71,.05)!important}
+main .cx.alt,main .gcard,main .cx.loc{border-top-width:4px!important}
+main .faixaRisco{border-left:8px solid var(--fc)!important}
+main h2{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#00215c}
+main h2::before{border-radius:3px}
+main h3{font-size:14px;letter-spacing:.02em;color:#00215c}
+.tw{border:1px solid #dbe4ef;border-radius:10px;overflow:auto;background:#fff;box-shadow:none}
+.tw table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+.tw thead th{background:#00215c;color:#e8eefb;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;padding:11px 12px;border:0;position:sticky;top:0;z-index:2}
+.tw thead th:first-child{border-top-left-radius:9px}.tw thead th:last-child{border-top-right-radius:9px}
+.tw tbody td{padding:10px 12px;border-bottom:1px solid #e8eef6;font-size:14px;color:#14263f}
+.tw tbody tr:nth-child(even) td{background:#f7f9fc}
+.tw tbody tr:hover td{background:#eaf3fb}
+.tw tbody tr:last-child td{border-bottom:0}
+.tw td.n,.tw th.n{text-align:right}
+:is(h2,h3)>.pill{background:#e6edf7!important;color:#00215c!important;border:0!important;font-size:12px;padding:2px 9px;border-radius:999px;font-weight:800;vertical-align:middle}
+.lk{border:1px solid #9fc4e4;background:#f0f8fd;color:#0066a8;border-radius:7px;padding:2px 9px;font-weight:800;cursor:pointer}
+.lk:hover{background:#0066a8;color:#fff}
+.tabs{background:#fff;border:1px solid #dbe4ef;box-shadow:0 2px 8px rgba(0,26,71,.07)}
+.tabs button.on{background:#00215c}
+.cx.loc .gnum b,.faixaRisco .fr-num b{letter-spacing:-.01em}
+.intro{max-width:78ch}
+html[data-tema=escuro] body[data-pagina=gestao]{background:#0b1220}
+html[data-tema=escuro] main .cx,html[data-tema=escuro] main .eqcard,html[data-tema=escuro] main .gcard,html[data-tema=escuro] main .faixaRisco,html[data-tema=escuro] .kpi{background:#131d30;border-color:#243551!important}
+html[data-tema=escuro] main h2,html[data-tema=escuro] main h3{color:#cfe0f7}
+html[data-tema=escuro] .tw{background:#131d30;border-color:#243551}
+html[data-tema=escuro] .tw thead th{background:#1c2b47;color:#dbe7fa}
+html[data-tema=escuro] .tw tbody td{color:#dbe7fa;border-bottom-color:#1f2e49}
+html[data-tema=escuro] .tw tbody tr:nth-child(even) td{background:#162239}
+html[data-tema=escuro] .tw tbody tr:hover td{background:#1e3050}
+html[data-tema=escuro] :is(h2,h3)>.pill{background:#243551!important;color:#dbe7fa!important}
+html[data-tema=escuro] .lk{background:#16294a;border-color:#2d4a7a;color:#8fc4f2}
+html[data-tema=escuro] .tabs{background:#131d30;border-color:#243551}
+@media print{body[data-pagina=gestao]{background:#fff}.tw{border-color:#cfd8e6}.tw thead th{position:static}}
+.pill{font-size:12px;padding:2px 9px;border-radius:999px;font-weight:800;vertical-align:middle}
+html[data-tema=escuro] .faixaRisco p,html[data-tema=escuro] .intro,html[data-tema=escuro] .intro b,html[data-tema=escuro] .cx .nota{color:#c3d3ea}
+html[data-tema=escuro] .filtros b{color:#cfe0f7!important}

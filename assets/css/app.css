@@ -216,3 +216,7 @@ h1,h2,h3,.sec>summary>span,.kpi b,.kpis b{font-family:var(--font-d);letter-spaci
 .brand-txt h1{font-size:1.05rem;white-space:nowrap;line-height:1.2}
 .brand-txt p{font-size:.72rem;line-height:1.35}
 .sidehead>.btn{flex:1 1 0;justify-content:center;white-space:nowrap}
+/* ===== refino institucional ===== */
+.agh,.kpi,.card,details,.bloco{border-radius:12px}
+.sub,small.sub{letter-spacing:.01em}
+table{font-variant-numeric:tabular-nums}
