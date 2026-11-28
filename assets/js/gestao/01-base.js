@@ -46,7 +46,7 @@ function legKpi(t,a,ant){
   return '';
 }
 function kpis(l){ const r=indic(l);
-  $('kpis').innerHTML=[[fPct(r.ipo),'IPO'],[fNum(r.imo),'IDO · ovos por positiva'],[fNum(r.com?r.ovos/r.com:null),'IDV · ovos por ovitrampa'],[r.pos+' de '+r.com,'Positivas / com contagem'],[r.ovos,'Total de ovos'],[r.n-r.com,'Sem contagem']].map(([v,t])=>`<div class="kpi${/^ID[OV]/.test(t)?' tec':''}"><b>${v}</b><span>${t}</span><em class="kleg">${legKpi(t)}</em></div>`).join('');
+  $('kpis').innerHTML=[[fPct(r.ipo),'IPO','Armadilhas com ovos (IPO)'],[fNum(r.imo),'IDO · ovos por positiva','Ovos por armadilha positiva (IDO)'],[fNum(r.com?r.ovos/r.com:null),'IDV · ovos por ovitrampa','Ovos por armadilha (IDV)'],[r.pos+' de '+r.com,'Positivas / com contagem','Armadilhas que tiveram ovos'],[r.ovos,'Total de ovos','Total de ovos contados'],[r.n-r.com,'Sem contagem','Sem leitura neste mês']].map(([v,t,nm])=>`<div class="kpi${/^ID[OV]/.test(t)?' tec':''}"><b>${v}</b><span>${nm}</span><em class="kleg">${legKpi(t)}</em></div>`).join('');
   const mx=Math.max(1,...r.b);
   $('dist').innerHTML=FAIXAS.map(([t,c],i)=>`<div class="bandbar">${svgFaixa(i,c,18)}<i style="background:${c};width:${Math.max(2,Math.round(r.b[i]/mx*50))}%"></i><span><b>${r.b[i]}</b> · ${t}</span></div>`).join('');
 }

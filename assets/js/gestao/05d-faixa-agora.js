@@ -42,3 +42,12 @@ function relatorio(){
   setTimeout(()=>{ window.print(); setTimeout(()=>{ if(document.body.classList.contains('prn-rel')&&!window.onafterprint) fim(); },1500); },200);
 }
 { const b=$('btnRel'); if(b) b.onclick=relatorio; }
+
+/* texto simples sob as abas, explicando o que cada uma mostra */
+const INTRO_ABA={resumo:'Resumo do mês: mostra se o risco está baixo, médio ou alto e quais armadilhas pedem ação. Comece pela faixa colorida.',
+  aldeias:'Aldeias: cada aldeia é analisada separadamente, com a situação de cada armadilha.',rural:'Zona rural: as armadilhas da área rural (Sanga 1 e Sanga 2), separadas das da cidade.',
+  mensal:'Análise anual: como os ovos e as armadilhas com ovos mudaram mês a mês neste ano. Linhas subindo pedem atenção.',
+  focos:'Focos e alertas: armadilhas que ficaram positivas, subiram muito ou voltaram a zero. Toque no número para ver o histórico.',
+  hist:'Histórico: escolha uma ovitrampa para ver quantos ovos ela teve em cada mês.',zap:'Resumo para WhatsApp: texto e imagens prontos para enviar. Copie o texto ou baixe a imagem.'};
+function introAba(a){ const e=$('introAba'); if(e) e.textContent=INTRO_ABA[a]||''; }
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>introAba(b.dataset.t))); introAba('resumo');

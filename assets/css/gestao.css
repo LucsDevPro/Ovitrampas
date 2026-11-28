@@ -402,3 +402,11 @@ html[data-tema=escuro] .tabs{background:#131d30;border-color:#243551}
 .pill{font-size:12px;padding:2px 9px;border-radius:999px;font-weight:800;vertical-align:middle}
 html[data-tema=escuro] .faixaRisco p,html[data-tema=escuro] .intro,html[data-tema=escuro] .intro b,html[data-tema=escuro] .cx .nota{color:#c3d3ea}
 html[data-tema=escuro] .filtros b{color:#cfe0f7!important}
+.guia{background:#fff;border:1px solid #dbe4ef;border-left:6px solid #007eca;border-radius:12px;margin:10px 0 6px;padding:0 16px}
+.guia summary{cursor:pointer;font-weight:800;padding:12px 0;color:#00215c;font-size:15px}
+.guia-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 22px;padding:2px 0 16px}
+.guia h4{margin:0 0 4px;font-size:13px;color:#0066a8}.guia p{margin:0;font-size:14px;line-height:1.5;color:#35506f}
+.faixaRisco .fr-num span{font-size:14px}
+html[data-tema=escuro] .guia{background:#131d30;border-color:#243551}html[data-tema=escuro] .guia summary{color:#cfe0f7}html[data-tema=escuro] .guia p{color:#c3d3ea}html[data-tema=escuro] .guia h4{color:#8fc4f2}
+#introAba{margin:10px 2px 14px;font-size:16px;font-weight:600;color:#35506f}
+html[data-tema=escuro] #introAba{color:#c3d3ea}
