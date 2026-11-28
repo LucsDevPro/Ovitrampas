@@ -40,6 +40,9 @@ function storeLer(){
   return storeVazio();
 }
 let STORE=storeLer();
+/* Coordenada e endereço publicados (última instalação) sempre valem: ao sair um dado novo publicado, apaga do aparelho as cópias antigas de rua/número/lat/lon. Ovos e histórico de campo ficam. */
+try{ const pv=(window.__BOOT.pub&&window.__BOOT.pub.manifest&&window.__BOOT.pub.manifest.atualizado)||null;
+  if(pv&&STORE.pubVer!==pv){ Object.keys(STORE.pts||{}).forEach(id=>{ const d=STORE.pts[id]; ['rua','numero','lat','lon'].forEach(k=>{ delete d[k]; }); if(!Object.keys(d).length) delete STORE.pts[id]; }); STORE.pubVer=pv; localStorage.setItem(STORE_KEY,JSON.stringify(STORE)); } }catch(e){}
 function storeSalvar(){
   STORE.quando=new Date().toISOString();
   try{ localStorage.setItem(STORE_KEY,JSON.stringify(STORE)); return true; }catch(e){ console.warn('Não foi possível guardar:',e); return false; }
