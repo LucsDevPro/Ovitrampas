@@ -343,3 +343,4 @@ td svg{max-width:100%}
 .alts th:nth-child(6),.alts td:nth-child(6){width:16%}
 .alts td{overflow:hidden;text-overflow:ellipsis}
 .alts td svg{width:100%;max-width:150px}
+.gcard.g-lima,.gcard.g-kokue{border-top-color:var(--green)}.cx.loc h3 small{font-weight:600;margin-left:8px}.cx.loc h4{margin:14px 0 6px;color:var(--navy)}.cx.loc{margin-bottom:14px}

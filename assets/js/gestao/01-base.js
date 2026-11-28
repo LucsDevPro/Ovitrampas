@@ -117,8 +117,8 @@ function cardsEquipes(){
 }
 /* Contagens à parte: pontos estratégicos (PE), aldeia (AI) e outros. Não entram no IPO/IDO/IDV da malha. */
 function gruposAParte(){
-  return ['pe','ai','outro'].map(cat=>{
-    const L=EXTRAS.filter(e=>{ const c=categoriaPonto(e.id); return (c==='malha'?'outro':c)===cat; });  /* ponto extra só com número (ex.: 1001) = “outros pontos” */ if(!L.length) return null;
+  return ['pe','lima','kokue','ai','outro'].map(cat=>{
+    const L=EXTRAS.filter(e=>chaveExtra(e)===cat);  /* ponto extra só com número (ex.: 1001) = “outros pontos” */ if(!L.length) return null;
     let ci=-1; L.forEach(e=>e.serie.forEach((x,i)=>{ if(x!==null&&x!==undefined&&i>ci) ci=i; })); if(ci<0) return null;
     const ex=L.filter(e=>e.serie[ci]!==null&&e.serie[ci]!==undefined), pos=ex.filter(e=>e.serie[ci]>0), tot=ex.reduce((t,e)=>t+e.serie[ci],0);
     return {cat,L,ci,ex,pos,tot};
@@ -134,7 +134,7 @@ function resumoAParte(){
   el.innerHTML=cards.length?`<div class="gcards">${cards.map(g=>`<div class="gcard g-${g.cls}"><header><b>${g.tit}</b><small>${g.nota} · ${rotMes(MESES[g.ci])}</small></header><div class="gipo"><b>${fPct(g.n?100*g.pos/g.n:null)}</b><span>IPO</span></div><div class="gnum"><div><b>${g.n}</b><span>Ovitrampas</span></div><div><b>${g.pos}</b><span>Positivos</span></div><div><b>${fOv(g.pos?g.tot/g.pos:null)}</b><span>IDO</span></div><div><b>${fOv(g.tot)}</b><span>Ovos</span></div></div></div>`).join('')}</div><p class="nota">As ovitrampas de pontos estratégicos (borracharias etc.) e de aldeia têm contagem própria: não entram no IPO, IDO e IDV da malha.</p>`:'<p>Nenhuma ovitrampa nesta base.</p>';
 }
 function render(){
-  const l=ptsFil(); chips(); kpis(l); resumoAParte(); mapaRender(l); tabelaEquipes(); tabelaAgentes(); criticos(l); evolucao(l); cardsEquipes(); alertasRender();
+  const l=ptsFil(); chips(); kpis(l); resumoAParte(); locaisRender(); mapaRender(l); tabelaEquipes(); tabelaAgentes(); criticos(l); evolucao(l); cardsEquipes(); alertasRender();
   if(aba==='mensal') mensalRender(); if(aba==='focos') focosRender(); if(aba==='hist') histRender(); if(aba==='zap') zapRender();
   const q=D.gerado?new Date(D.gerado).toLocaleString('pt-BR'):null;
   $('atual').textContent=q?'Dados de '+q:'';

@@ -13,8 +13,8 @@ function zapDados(i){
   const bandas=[0,0,0,0,0,0]; todos.forEach(o=>{ const v=vMes(o,i); if(v!==null&&v!==undefined) bandas[banda(v)]++; });
   const eqs=[...new Set(AGS.map(a=>a.equipe).filter(Boolean))].sort().map(e=>{ const l=AGS.filter(a=>a.equipe===e).flatMap(a=>a.lista); return {e,m:metMes(l,i),mp:tem?metMes(l,p):null}; }).filter(x=>x.m.ipo!==null);
   const top=todos.map(o=>({o,v:vMes(o,i)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,5).map(x=>({id:x.o.id,v:x.v,rua:x.o.end||''}));
-  const ex=['pe','ai'].map(cat=>{ const L=EXTRAS.filter(e=>categoriaPonto(e.id)===cat), f=k=>{ const a=L.filter(e=>e.serie[k]!==null&&e.serie[k]!==undefined); return a.length?{n:a.length,pos:a.filter(e=>e.serie[k]>0).length}:null; }, c=f(i), cp=tem?f(p):null; return c?{cat,n:c.n,pos:c.pos,ipo:100*c.pos/c.n,ipoAnt:cp?100*cp.pos/cp.n:null}:null; }).filter(Boolean);
-  return {i,tem,mes:cap1(nomeMes(MESES[i])),mesC:rotMes(MESES[i]),antC:tem?rotMes(MESES[p]):'',m,mp,bandas,eqs,top,ex,
+  const ex=['pe'].map(cat=>{ const L=EXTRAS.filter(e=>categoriaPonto(e.id)===cat), f=k=>{ const a=L.filter(e=>e.serie[k]!==null&&e.serie[k]!==undefined); return a.length?{n:a.length,pos:a.filter(e=>e.serie[k]>0).length}:null; }, c=f(i), cp=tem?f(p):null; return c?{cat,n:c.n,pos:c.pos,ipo:100*c.pos/c.n,ipoAnt:cp?100*cp.pos/cp.n:null}:null; }).filter(Boolean);
+  return {i,tem,mes:cap1(nomeMes(MESES[i])),mesC:rotMes(MESES[i]),antC:tem?rotMes(MESES[p]):'',m,mp,bandas,eqs,top,ex,locais:locaisDados(i),
     novas:par.filter(x=>x.a===0&&x.b>0).length, subiu:par.filter(x=>x.a>0&&x.b-x.a>=LIM_SUBIDA.min&&x.b>=x.a*LIM_SUBIDA.fator).length, neg:par.filter(x=>x.a>0&&x.b===0).length};
 }
 /* texto escrito em palavras simples (sem emoji, sem siglas soltas) para quem não é da área */
@@ -33,6 +33,16 @@ function zapTexto(d){
   if(d.top.length){ L.push('*As '+d.top.length+' ovitrampas com mais ovos*'); d.top.forEach((x,k)=>L.push((k+1)+'. Ovitrampa '+x.id+(x.rua?' - '+x.rua:'')+': '+fInt(x.v)+' ovos')); L.push(''); }
   d.ex.forEach(x=>L.push('*'+(x.cat==='pe'?'Ovitrampas em pontos estratégicos (borracharias e outros)':'Ovitrampas em aldeia')+':* '+f1(x.ipo)+'% com ovos ('+x.pos+' de '+x.n+')'+(x.ipoAnt!==null?' ('+zapMuda(x.ipo,x.ipoAnt,'','pp')+' desde '+ant+')':'')+'.'));
   if(d.ex.length) L.push('');
+  (d.locais||[]).forEach(g=>{
+    const m=g.m, c=g.mp&&g.mp.n?g.mp:null;
+    L.push('*'+g.nome.toUpperCase()+(g.tipo==='rural'?' (instalação: '+g.resp+')':'')+'*');
+    L.push('- Ovitrampas com contagem: '+m.n+'; com ovos: '+m.pos+' ('+f1(m.ipo)+'%)'+(c?' (em '+ant+' era '+f1(c.ipo)+'%; '+zapMuda(m.ipo,c.ipo,'','pp')+')':'')+'.');
+    L.push('- Total de ovos: '+fInt(m.ov)+(c?' (em '+ant+': '+fInt(c.ov)+')':'')+'. Média por armadilha com ovos: '+(m.ido===null?'0':f1(m.ido))+'. Média por armadilha: '+(m.idv===null?'0':f1(m.idv))+'.');
+    g.subs.forEach(s=>{ if(s.m.n) L.push('- '+s.nome+(s.resp?' ('+s.resp+')':'')+': '+s.m.pos+' de '+s.m.n+' com ovos ('+f1(s.m.ipo)+'%), '+fInt(s.m.ov)+' ovos.'); });
+    const pos=g.itens.filter(x=>x.v>0).slice(0,8);
+    L.push(pos.length?'- Mais ovos: '+pos.map(x=>x.id+' ('+fInt(x.v)+')').join('; ')+'.':'- Nenhuma ovitrampa com ovos.');
+    L.push('');
+  });
   L.push('*Como ajudar:* elimine água parada em pratos de plantas, pneus, calhas, baldes e garrafas. Não deixe o mosquito nascer.','');
   L.push('_SEV - Setor de endemias e vetores - Prefeitura de Ponta Porã_');
   return L.join('\n');

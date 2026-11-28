@@ -4,7 +4,7 @@
    · service worker (funcionamento sem internet e atualização controlada). */
 (function(){
   'use strict';
-  const SCRIPT=document.currentScript, RAIZ=new URL('../../',SCRIPT.src).href, VERSAO='5b0d5d53';
+  const SCRIPT=document.currentScript, RAIZ=new URL('../../',SCRIPT.src).href, VERSAO='69e5ab25';
   window.SITE={raiz:RAIZ,versao:VERSAO};
 
   /* ---- hash FNV-1a (mesmo cálculo de tools/atualizar_dados.py) ---- */
@@ -27,7 +27,7 @@
   /* no canvas (relatório / impressão): centro (x,y), tamanho t */
   window.desenhaFaixa=(c,i,x,y,t,cor)=>{ c.save(); c.translate(x-t/2,y-t/2); c.scale(t/16,t/16); const P=new Path2D(FORMA_FAIXA[i]); c.fillStyle=cor||COR_FAIXA[i]; c.fill(P); c.lineWidth=1.6; c.strokeStyle='#111'; c.lineJoin='round'; c.stroke(P); c.restore(); };
 
-  window.CATEGORIAS={pe:'Ovitrampas em pontos estratégicos (PE)',ai:'Ovitrampas em aldeia (AI)',outro:'Outras ovitrampas'};
+  window.CATEGORIAS={pe:'Ovitrampas em pontos estratégicos (PE)',ai:'Ovitrampas em outras aldeias',lima:'Aldeia Lima Campo',kokue:'Aldeia Kokue-i',outro:'Outras ovitrampas'};
 
   /* ---- bibliotecas sob demanda ---- */
   const LIBS={
