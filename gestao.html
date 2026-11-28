@@ -8,18 +8,18 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preload" href="assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/unbounded-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css?v=5883adc1">
-<link rel="stylesheet" href="assets/vendor/leaflet.css?v=5883adc1">
-<link rel="stylesheet" href="assets/css/gestao.css?v=5883adc1">
+<link rel="stylesheet" href="assets/css/tokens.css?v=691ed79a">
+<link rel="stylesheet" href="assets/vendor/leaflet.css?v=691ed79a">
+<link rel="stylesheet" href="assets/css/gestao.css?v=691ed79a">
 <link rel="stylesheet" href="assets/css/tema-escuro.css?v=0">
 <script>var m="claro";try{if(localStorage.getItem("ovTema")==="escuro")m="escuro"}catch(e){}document.documentElement.setAttribute("data-tema",m)</script>
 </head>
 <body data-pagina="gestao">
 <div id="splash" role="status"><div data-splash-txt>Carregando dados…</div></div>
 <header class="top">
-  <div class="brand"><img alt="Prefeitura Municipal de Ponta Porã" src="assets/img/logo-2x.png?v=5883adc1" width="158" height="60"><div><h1>Painel de gestão — ovitrampas</h1><p>SEV - Setor de endemias e vetores · Ponta Porã/MS</p></div></div>
+  <div class="brand"><img alt="Prefeitura Municipal de Ponta Porã" src="assets/img/logo-2x.png?v=691ed79a" width="158" height="60"><div><h1>Painel de gestão — ovitrampas</h1><p>SEV - Setor de endemias e vetores · Ponta Porã/MS</p></div></div>
   <div class="kpis hk" id="kpis" aria-label="Indicadores gerais"></div>
-  <div class="acoes noprint"><span id="atual"></span><button id="btnImp" class="pri" type="button">Imprimir / PDF desta aba</button><button id="btnImpTudo" type="button">Imprimir tudo</button><button id="btnTema" type="button" aria-pressed="false">Tema escuro</button><label class="anosel" for="selAno">Ano <select id="selAno" aria-label="Ano dos resultados"></select></label><button id="btnRec" type="button">Atualizar</button><a class="bt" id="linkApp" href="index.html">Mapa de campo</a></div>
+  <div class="acoes noprint"><span id="atual"></span><button id="btnImp" class="pri" type="button">Imprimir / PDF desta aba</button><button id="btnImpTudo" type="button">Imprimir tudo</button><button id="btnRel" type="button">Relatório do mês (PDF)</button><button id="btnDet" type="button">Ver detalhes técnicos</button><button id="btnTema" type="button" aria-pressed="false">Tema escuro</button><label class="anosel" for="selAno">Ano <select id="selAno" aria-label="Ano dos resultados"></select></label><button id="btnRec" type="button">Atualizar</button><a class="bt" id="linkApp" href="index.html">Mapa de campo</a></div>
   <div class="faixa"><i style="width:38%;background:var(--navy)"></i><i style="width:30%;background:var(--blue)"></i><i style="width:14%;background:var(--green)"></i><i style="width:11%;background:var(--yellow)"></i><i style="width:7%;background:var(--red)"></i></div>
 </header>
 <main>
@@ -27,17 +27,19 @@
   <section class="filtros noprint" aria-label="Filtrar por equipe"><b style="color:var(--navy)">Equipe:</b><span id="chips"></span><button type="button" id="btnEq" class="ghostbtn" aria-expanded="true">Esconder equipes</button></section>
   <nav class="tabs noprint" id="tabs" aria-label="Seções do painel"><button type="button" data-t="resumo" class="on">Resumo atual</button><button type="button" data-t="aldeias">Aldeias</button><button type="button" data-t="rural">Zona rural</button><button type="button" data-t="mensal">Análise anual</button><button type="button" data-t="focos">Focos e alertas</button><button type="button" data-t="hist">Histórico por ovitrampa</button><button type="button" data-t="zap">Resumo para WhatsApp</button></nav>
   <div class="tab" id="tab-resumo">
+  <section id="faixa-risco"></section>
+  <section id="agora"></section>
   <section id="alertas"></section>
   <section class="duas">
     <div class="cx"><h2>Mapa das ovitrampas</h2><label class="zero noprint"><input type="checkbox" class="chkZero"> Mostrar também as ovitrampas com 0 ovos</label> <label class="zero noprint"><input type="checkbox" class="chkCalor"> Mapa de calor (concentração de ovos)</label><div id="mapa"></div><div class="leg" id="leg"></div></div>
     <div class="cx"><h2>Faixas de ovos</h2><div id="dist"></div><p class="nota">Cada ponto do mapa tem a cor da faixa de ovos da ovitrampa.</p></div>
   </section>
   <section><h2>Ovitrampas fixas, pontos estratégicos e aldeia (contagens separadas)</h2><div id="aparte"></div></section>
-  <section><h2>Por equipe</h2><div class="tw" id="eqTab"></div></section>
-  <section><h2>Por agente / área</h2><div class="tw" id="agTab"></div></section>
-  <section><h2>Ovitrampas mais críticas</h2><div class="tw" id="crit"></div></section>
-  <section><h2>Evolução semanal</h2><div id="evo"></div></section>
-  <section><h2 class="noprint">Resumo por equipe</h2><div id="eqCards"></div></section>
+  <section class="tec"><h2>Por equipe</h2><div class="tw" id="eqTab"></div></section>
+  <section class="tec"><h2>Por agente / área</h2><div class="tw" id="agTab"></div></section>
+  <section class="tec"><h2>Ovitrampas mais críticas</h2><div class="tw" id="crit"></div></section>
+  <section class="tec"><h2>Evolução semanal</h2><div id="evo"></div></section>
+  <section class="tec"><h2 class="noprint">Resumo por equipe</h2><div id="eqCards"></div></section>
   </div>
   <div class="tab off" id="tab-aldeias"></div>
   <div class="tab off" id="tab-rural"></div>
@@ -50,16 +52,17 @@
 
 
 
-<script src="assets/vendor/leaflet.js?v=5883adc1"></script>
-<script src="assets/vendor/leaflet-heat.js?v=5883adc1"></script>
-<script src="assets/js/boot.js?v=5883adc1"></script>
-<script src="assets/js/gestao/01-base.js?v=5883adc1"></script>
-<script src="assets/js/gestao/02-anual-focos.js?v=5883adc1"></script>
-<script src="assets/js/gestao/03-alertas-hist.js?v=5883adc1"></script>
-<script src="assets/js/gestao/04-imprimir.js?v=5883adc1"></script>
-<script src="assets/js/gestao/05-whatsapp.js?v=5883adc1"></script>
+<script src="assets/vendor/leaflet.js?v=691ed79a"></script>
+<script src="assets/vendor/leaflet-heat.js?v=691ed79a"></script>
+<script src="assets/js/boot.js?v=691ed79a"></script>
+<script src="assets/js/gestao/01-base.js?v=691ed79a"></script>
+<script src="assets/js/gestao/02-anual-focos.js?v=691ed79a"></script>
+<script src="assets/js/gestao/03-alertas-hist.js?v=691ed79a"></script>
+<script src="assets/js/gestao/04-imprimir.js?v=691ed79a"></script>
+<script src="assets/js/gestao/05-whatsapp.js?v=691ed79a"></script>
 <script src="assets/js/gestao/05b-zap-imagem.js?v=0"></script>
 <script src="assets/js/gestao/05c-aldeias.js?v=0"></script>
-<script src="assets/js/gestao/06-extras.js?v=5883adc1"></script>
+<script src="assets/js/gestao/05d-faixa-agora.js?v=0"></script>
+<script src="assets/js/gestao/06-extras.js?v=691ed79a"></script>
 </body>
 </html>

@@ -347,3 +347,19 @@ td svg{max-width:100%}
 .intro{margin:2px 0 14px;font-size:15px;line-height:1.5;color:var(--mute)}.cx.loc .risco{margin:4px 0 8px;font-size:15px}.cx.loc .risco .pill{margin-right:8px}
 .tabs{position:sticky;top:6px;z-index:20;flex-wrap:wrap;justify-content:center}
 @media(max-width:700px){.tabs{display:flex;overflow-x:auto;flex-wrap:nowrap;border-radius:18px}.tabs button{white-space:nowrap}}
+/* detalhes técnicos escondidos por padrão (botão "Ver detalhes técnicos") */
+body:not(.ver-det) .tec{display:none!important}
+.faixaRisco{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:var(--card);border:0;border-left:10px solid var(--fc);border-radius:14px;padding:16px 20px;box-shadow:0 1px 3px rgba(10,33,69,.08),0 6px 18px rgba(10,33,69,.06)}
+.faixaRisco .fr-num b{display:block;font-family:var(--font-d);font-size:clamp(38px,6vw,64px);line-height:1;color:var(--fc)}
+.faixaRisco .fr-num span{font-weight:700;color:var(--mute);font-size:13px}
+.faixaRisco .fr-txt{flex:1;min-width:240px}.faixaRisco .fr-txt p{margin:6px 0;font-size:16px}
+#relat{display:none}
+@media print{
+  body.prn-rel>*:not(#relat){display:none!important}
+  body.prn-rel #relat{display:block!important;padding:0}
+  #relat .pg{break-after:page;padding:6mm 0}#relat .pg:last-child{break-after:auto}
+  #relat .tw{max-height:none!important;overflow:visible!important}
+  #relat .rel-capa{text-align:center;padding-top:70mm}#relat .rel-capa h1{font-size:28px;margin:18px 0 6px}#relat .rel-capa h2{font-size:22px}
+  #relat .cx{break-inside:avoid-page;box-shadow:none;border:1px solid #cfd8e6}
+  #relat .btprn{display:none!important}
+}
