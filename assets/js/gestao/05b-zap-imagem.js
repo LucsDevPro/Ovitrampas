@@ -43,7 +43,7 @@ async function zapImagem(d,formato){
   const hy=quad?34:150, lw0=quad?190:250, lh0=quad?104:130; let tx=M;
   if(logo){ c.save(); c.shadowColor='rgba(0,8,30,.38)'; c.shadowBlur=30; c.shadowOffsetY=10; c.fillStyle='#fff'; rr(M,hy,lw0,lh0,quad?22:28); c.fill(); c.restore();
     let lh=Math.min(lh0-34,(lw0-44)*logo.height/logo.width), lw=lh*logo.width/logo.height; c.drawImage(logo,M+(lw0-lw)/2,hy+(lh0-lh)/2,lw,lh); tx=M+lw0+(quad?30:38); }
-  esp('3px'); T('PANORAMA DAS OVITRAMPAS · PONTA PORÃ',tx,hy+(quad?24:30),'700',quad?16:19,'rgba(255,255,255,.64)'); esp('0px');
+  esp('3px'); T(d.escopo==='aldeias'?'PANORAMA DAS ALDEIAS · PONTA PORÃ':'PANORAMA DAS OVITRAMPAS · PONTA PORÃ',tx,hy+(quad?24:30),'700',quad?16:19,'rgba(255,255,255,.64)'); esp('0px');
   T(d.mes,tx,hy+(quad?72:86),'900',quad?38:46,'#fff',null,UD);
   T('SEV - Setor de endemias e vetores',tx,hy+(quad?100:122),'600',quad?21:25,'rgba(255,255,255,.80)');
 
@@ -61,7 +61,7 @@ async function zapImagem(d,formato){
 
   /* aldeias e zona rural: um mini-cartão por local, com IPO na cor da faixa de risco */
   const locaisBloco=(y0,h,quad2)=>{ const G=(d.locais||[]).slice(0,3); if(!G.length) return; vidro(M,y0,IW,h,quad2?26:36);
-    esp('3px'); T('ALDEIAS E ZONA RURAL',M+36,y0+(quad2?34:46),'700',quad2?15:19,'rgba(255,255,255,.64)'); esp('0px');
+    esp('3px'); T(d.escopo==='aldeias'?'CADA ALDEIA':'ALDEIAS E ZONA RURAL',M+36,y0+(quad2?34:46),'700',quad2?15:19,'rgba(255,255,255,.64)'); esp('0px');
     const gap=14, tw=(IW-72-(G.length-1)*gap)/G.length, cy0=y0+(quad2?46:62), chh=h-(quad2?58:80);
     G.forEach((g,i)=>{ const x=M+36+i*(tw+gap), f=faixaIPO(g.m.ipo), nm=g.k==='lima'?'Lima Campo':g.k==='kokue'?'Kokue-i':g.tipo==='rural'?'Zona rural':g.nome.replace('Aldeia ','');
       rr(x,cy0,tw,chh,18); c.fillStyle='rgba(255,255,255,.07)'; c.fill(); c.fillStyle=f.cor; rr(x,cy0+12,6,chh-24,3); c.fill();
@@ -98,7 +98,7 @@ async function zapImagem(d,formato){
   /* top 5 ovitrampas com barras */
   const top=d.top.slice(0,quad?3:5), max=top.length?top[0].v:1, bh=quad?236:332, ry0=quad?86:88, rh=quad?47:44;
   vidro(M,y,IW,bh,quad?30:36);
-  T('Ovitrampas com mais ovos',M+40,y+(quad?54:60),'800',quad?30:33,'#fff');
+  T(d.escopo==='aldeias'?'Aldeias · ovitrampas com mais ovos':'Ovitrampas com mais ovos',M+40,y+(quad?54:60),'800',quad?30:33,'#fff');
   if(!top.length) T('Nenhuma ovitrampa teve ovos neste mês.',M+40,y+170,'600',28,'rgba(255,255,255,.8)');
   top.forEach((x,i)=>{ const ry=y+ry0+i*rh, cyr=ry+(quad?22:25);
     c.fillStyle='rgba(255,255,255,.12)'; c.beginPath(); c.arc(M+62,cyr,18,0,7); c.fill(); T(String(i+1),M+62,cyr+8,'800',21,'#fff','center');
@@ -112,8 +112,9 @@ async function zapImagem(d,formato){
   if(!quad){
     locaisBloco(y,200,false); y+=216;
     const ch=156; vidro(M,y,IW,ch,36); let yy=y;
-    if(d.tem){ const tx2=cabe(d.novas+' ficaram positivas · '+d.subiu+' subiram muito · '+d.neg+' voltaram a 0 ovos',IW-80,'700',23,16); T(tx2.s,M+40,yy+46,'700',tx2.t,'#ffb454'); yy+=26; }
-    para(DICA_ZAP,M+40,yy+(d.tem?50:60),IW-80,'600',21,'rgba(255,255,255,.86)',28,3);
+    const al=d.tem&&d.escopo!=='aldeias';
+    if(al){ const tx2=cabe(d.novas+' ficaram positivas · '+d.subiu+' subiram muito · '+d.neg+' voltaram a 0 ovos',IW-80,'700',23,16); T(tx2.s,M+40,yy+46,'700',tx2.t,'#ffb454'); yy+=26; }
+    para(DICA_ZAP,M+40,yy+(al?50:60),IW-80,'600',21,'rgba(255,255,255,.86)',28,3);
     c.fillStyle='rgba(255,255,255,.14)'; c.fillRect(M,1806,IW,2);
     T('Prefeitura Municipal de Ponta Porã',W/2,1846,'800',25,'#fff','center'); T('SEV - Setor de endemias e vetores · Dados das ovitrampas',W/2,1878,'500',21,'rgba(255,255,255,.64)','center');
   } else {
