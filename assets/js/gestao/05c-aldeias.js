@@ -39,7 +39,7 @@ function locaisHtml(rural){
     const subs=g.subs.length?`<h4>Por sanga / área</h4><div class="tw"><table><thead><tr><th>Área</th><th>Agente</th><th class="n">Ovitrampas</th><th class="n">Positivas</th><th class="n">IPO</th><th class="n">Ovos</th></tr></thead><tbody>${g.subs.map(s=>`<tr><td>${esc(s.nome)}</td><td>${esc(s.resp||'—')}</td><td class="n">${s.m.n}</td><td class="n">${s.m.pos}</td><td class="n">${fPct(s.m.ipo)}</td><td class="n">${s.m.ov}</td></tr>`).join('')}</tbody></table></div>`:'';
     const itens=`<h4>Cada ovitrampa em ${rotMes(MESES[i])}</h4><div class="tw" style="max-height:340px"><table><thead><tr><th>Ovitrampa</th><th>Local</th><th class="n">${ant||'Antes'}</th><th class="n">${rotMes(MESES[i])}</th><th>Mudança</th></tr></thead><tbody>${g.itens.map(x=>`<tr><td>${x.fixa?`<button type="button" class="lk" data-id="${x.id}"><b>${x.id}</b></button>`:'<b>'+esc(x.id)+'</b>'}</td><td>${esc(x.end||'—')}</td><td class="n">${x.a===null?'—':x.a}</td><td class="n"><b>${x.v}</b></td><td>${dl(x.v,x.a)}</td></tr>`).join('')}</tbody></table></div>`;
     return `<div class="cx loc" style="border-top:6px solid ${fx.cor}"><h3>${esc(g.nome)}${g.resp?` <small class="nota">Instalação: ${esc(g.resp)}</small>`:''}</h3>
-      <p class="risco"><span class="pill" style="background:${fx.cor};color:#fff">${fx.rot}</span> Na prática: ${esc(fraseNaPratica(m.ipo||0))}.</p>
+      <p class="risco"><span class="pill" style="background:${fx.cor};color:#fff">${iconeRisco(fx)} ${fx.rot}</span> Na prática: ${esc(fraseNaPratica(m.ipo||0))}.</p>
       <div class="gnum" style="display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 10px"><div><b>${m.n}</b><span> ovitrampas</span></div><div><b>${m.pos}</b><span> positivas</span></div><div><b>${fPct(m.ipo)}</b><span> IPO</span></div><div><b>${m.ov}</b><span> ovos</span></div><div><b>${m.ido===null?'—':f1(m.ido)}</b><span> IDO</span></div><div><b>${m.idv===null?'—':f1(m.idv)}</b><span> IDV</span></div></div>
       <h4>Mapa de calor · ${esc(g.nome)}</h4><p class="nota" style="margin:0 0 6px">Estilo mapa de temperatura: azul e verde = poucos ovos, amarelo e laranja = médio, vermelho = muitos ovos. As linhas brancas ligam pontos com a mesma quantidade. Toque numa armadilha para ver o número de ovos.</p><div class="mapaLoc" data-g="${g.k}"></div><div class="legLoc">${FAIXAS.map(([t,c],j)=>`<span>${svgFaixa(j,c,16)}${t}</span>`).join('')}</div>
       ${subs}${itens}<h4>Evolução mês a mês</h4>${meses}</div>`; }).join('')||'<p class="nota">Ainda sem contagem neste mês.</p>';
@@ -47,10 +47,11 @@ function locaisHtml(rural){
 
 /* mapa de calor de cada aldeia e da zona rural (um mapa por grupo) */
 const MAPAS_LOC=[];
-function locaisMapas(rural){
-  MAPAS_LOC.splice(0).forEach(m=>{ try{ m.remove(); }catch(e){} });
+function locaisMapas(rural,raiz,lista){
+  lista=lista||MAPAS_LOC; raiz=raiz||('#tab-'+(rural?'rural':'aldeias'));
+  lista.splice(0).forEach(m=>{ try{ m.remove(); }catch(e){} });
   const G=locaisDados(MESES.length-1).filter(g=>rural===(g.tipo==='rural'));
-  document.querySelectorAll('#tab-'+(rural?'rural':'aldeias')+' .mapaLoc').forEach(div=>{
+  document.querySelectorAll(raiz+' .mapaLoc').forEach(div=>{
     const g=G.find(x=>x.k===div.dataset.g); if(!g) return;
     const m=L.map(div,{scrollWheelZoom:false}), ruas=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Mapa © Esri, HERE, Garmin, OpenStreetMap'}),
       sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri, Maxar'})]);
@@ -60,5 +61,5 @@ function locaisMapas(rural){
     m.createPane&&0;
     P.slice().sort((a,b)=>a.v-b.v).forEach(x=>marcaFaixa(x.lat,x.lon,x.v).bindPopup(`<b>Ovitrampa ${esc(x.id)}</b><br>${esc(x.end||'')}<br>Ovos: <b>${x.v}</b>`).addTo(m));
     if(ll.length) m.fitBounds(ll,{padding:[30,30],maxZoom:17}); else m.setView([-22.536,-55.726],12);
-    MAPAS_LOC.push(m); setTimeout(()=>m.invalidateSize(),80); });
+    m._fit=()=>{ m.invalidateSize(); if(ll.length) m.fitBounds(ll,{padding:[30,30],maxZoom:17}); }; lista.push(m); setTimeout(()=>m.invalidateSize(),80); });
 }
