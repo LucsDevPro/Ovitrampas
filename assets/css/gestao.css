@@ -410,3 +410,7 @@ html[data-tema=escuro] .filtros b{color:#cfe0f7!important}
 html[data-tema=escuro] .guia{background:#131d30;border-color:#243551}html[data-tema=escuro] .guia summary{color:#cfe0f7}html[data-tema=escuro] .guia p{color:#c3d3ea}html[data-tema=escuro] .guia h4{color:#8fc4f2}
 #introAba{margin:10px 2px 14px;font-size:16px;font-weight:600;color:#35506f}
 html[data-tema=escuro] #introAba{color:#c3d3ea}
+.motivos{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill.mt{display:inline-block;box-sizing:border-box;width:112px;text-align:center;padding:4px 0;line-height:1.2;white-space:nowrap}
+#agora .tw td{vertical-align:middle}
+.pill.mt{width:128px;font-size:12px;border:0!important;letter-spacing:0}

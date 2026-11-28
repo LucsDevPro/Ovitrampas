@@ -17,7 +17,7 @@ function agoraLista(){
 }
 function agoraHtml(){
   const i=MESES.length-1, L=agoraLista(); if(!L.length) return '<p class="nota">Nenhuma ovitrampa pede atenção neste mês.</p>';
-  return `<div class="tw"><table><thead><tr><th>Ovitrampa</th><th>Endereço</th><th>Agente</th><th class="n">${i>0?rotMes(MESES[i-1]):'Antes'}</th><th class="n">${rotMes(MESES[i])}</th><th>Motivo</th></tr></thead><tbody>${L.map(x=>{ const a=POR_ID[x.o.id]; return `<tr><td><button type="button" class="lk" data-id="${x.o.id}"><b>${x.o.id}</b></button></td><td>${esc(x.o.end||'—')}</td><td>${a?esc(nomeAg(a)):'—'}</td><td class="n">${x.a===null||x.a===undefined?'—':x.a}</td><td class="n"><b>${x.v}</b></td><td>${x.tags.map(t=>`<span class="pill" style="background:${t[1]};color:#fff;margin:1px 3px 1px 0">${t[0]}</span>`).join('')}</td></tr>`; }).join('')}</tbody></table></div>`;
+  return `<div class="tw"><table><thead><tr><th>Ovitrampa</th><th>Endereço</th><th>Agente</th><th class="n">${i>0?rotMes(MESES[i-1]):'Antes'}</th><th class="n">${rotMes(MESES[i])}</th><th>Motivo</th></tr></thead><tbody>${L.map(x=>{ const a=POR_ID[x.o.id]; return `<tr><td><button type="button" class="lk" data-id="${x.o.id}"><b>${x.o.id}</b></button></td><td>${esc(x.o.end||'—')}</td><td>${a?esc(nomeAg(a)):'—'}</td><td class="n">${x.a===null||x.a===undefined?'—':x.a}</td><td class="n"><b>${x.v}</b></td><td><div class="motivos">${x.tags.map(t=>`<span class="pill mt" style="background:${t[1]};color:#fff">${t[0]}</span>`).join('')}</div></td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function faixaRender(){
   const f=$('faixa-risco'), a=$('agora'); if(!f||!a) return;
