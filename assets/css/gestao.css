@@ -344,3 +344,6 @@ td svg{max-width:100%}
 .alts td{overflow:hidden;text-overflow:ellipsis}
 .alts td svg{width:100%;max-width:150px}
 .gcard.g-lima,.gcard.g-kokue{border-top-color:var(--green)}.cx.loc h3 small{font-weight:600;margin-left:8px}.cx.loc h4{margin:14px 0 6px;color:var(--navy)}.cx.loc{margin-bottom:14px}
+.intro{margin:2px 0 14px;font-size:15px;line-height:1.5;color:var(--mute)}.cx.loc .risco{margin:4px 0 8px;font-size:15px}.cx.loc .risco .pill{margin-right:8px}
+.tabs{position:sticky;top:6px;z-index:20;flex-wrap:wrap;justify-content:center}
+@media(max-width:700px){.tabs{display:flex;overflow-x:auto;flex-wrap:nowrap;border-radius:18px}.tabs button{white-space:nowrap}}

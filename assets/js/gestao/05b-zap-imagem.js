@@ -59,6 +59,17 @@ async function zapImagem(d,formato){
       tv=igual?'Igual a '+d.antC:(v<0?'Caiu':'Subiu')+' de '+f1(d.mp.ipo)+'% para '+f1(d.m.ipo)+'% desde '+d.antC, fv=cabe(tv,maxW,'700',tam,18); c.font='700 '+fv.t+'px '+BR;
     const wv=c.measureText(fv.s).width, off=igual?0:20, x0=cx-(wv+off)/2; if(!igual) seta(x0+7,y-8,9,v>0,cor); T(fv.s,x0+off,y,'700',fv.t,cor); };
 
+  /* aldeias e zona rural: um mini-cartão por local, com IPO na cor da faixa de risco */
+  const locaisBloco=(y0,h,quad2)=>{ const G=(d.locais||[]).slice(0,3); if(!G.length) return; vidro(M,y0,IW,h,quad2?26:36);
+    esp('3px'); T('ALDEIAS E ZONA RURAL',M+36,y0+(quad2?34:46),'700',quad2?15:19,'rgba(255,255,255,.64)'); esp('0px');
+    const gap=14, tw=(IW-72-(G.length-1)*gap)/G.length, cy0=y0+(quad2?46:62), chh=h-(quad2?58:80);
+    G.forEach((g,i)=>{ const x=M+36+i*(tw+gap), f=faixaIPO(g.m.ipo), nm=g.k==='lima'?'Lima Campo':g.k==='kokue'?'Kokue-i':g.tipo==='rural'?'Zona rural':g.nome.replace('Aldeia ','');
+      rr(x,cy0,tw,chh,18); c.fillStyle='rgba(255,255,255,.07)'; c.fill(); c.fillStyle=f.cor; rr(x,cy0+12,6,chh-24,3); c.fill();
+      T(nm,x+22,cy0+(quad2?24:36),'800',quad2?18:25,'#fff');
+      const pc=cabe(f1(g.m.ipo)+'%',tw*.5,'900',quad2?28:44,20,UD); T(pc.s,x+22,cy0+chh-(quad2?14:34),'900',pc.t,f.cor,null,UD);
+      if(!quad2) T(g.m.pos+' de '+g.m.n+' com ovos',x+22,cy0+chh-10,'600',19,'rgba(255,255,255,.78)');
+      if(quad2) T(g.m.pos+'/'+g.m.n,x+tw-16,cy0+chh-14,'700',17,'rgba(255,255,255,.78)','right'); }); };
+
   /* painel principal */
   let y;
   if(!quad){
@@ -81,11 +92,11 @@ async function zapImagem(d,formato){
     para(fraseNaPratica(d.m.ipo)+'.',rx,py+112,rw,'700',29,'#fff',38,3);
     c.font='800 26px '+BR; const sw=c.measureText(k.rot).width+72; c.fillStyle='rgba('+k.rgb+',.16)'; rr(rx,py+236,sw,52,26); c.fill(); c.strokeStyle='rgba('+k.rgb+',.55)'; c.lineWidth=2; rr(rx,py+236,sw,52,26); c.stroke(); c.fillStyle=k.cor; c.beginPath(); c.arc(rx+30,py+262,9,0,7); c.fill(); T(k.rot,rx+50,py+271,'800',26,k.cor);
     if(d.tem&&d.mp.ipo!==null&&d.mp.ipo!==undefined){ const v=d.m.ipo-d.mp.ipo, igual=Math.abs(v)<.005, cor=igual?'rgba(255,255,255,.64)':(v<0?'#3ddc84':'#ff6b6b'); const tv=cabe(igual?'Igual a '+d.antC:(v<0?'Caiu':'Subiu')+' '+f1(Math.abs(v))+' pontos desde '+d.antC,rw,'700',22,16); if(!igual) seta(rx+7,py+312,8,v>0,cor); T(tv.s,rx+(igual?0:20),py+318,'700',tv.t,cor); }
-    y=py+ph+20;
+    y=py+ph+14;
   }
 
   /* top 5 ovitrampas com barras */
-  const top=d.top.slice(0,5), max=top.length?top[0].v:1, bh=quad?332:332, ry0=quad?86:88, rh=quad?47:44;
+  const top=d.top.slice(0,quad?3:5), max=top.length?top[0].v:1, bh=quad?236:332, ry0=quad?86:88, rh=quad?47:44;
   vidro(M,y,IW,bh,quad?30:36);
   T('Ovitrampas com mais ovos',M+40,y+(quad?54:60),'800',quad?30:33,'#fff');
   if(!top.length) T('Nenhuma ovitrampa teve ovos neste mês.',M+40,y+170,'600',28,'rgba(255,255,255,.8)');
@@ -95,19 +106,18 @@ async function zapImagem(d,formato){
     const bx=quad?570:598, bw=190; c.fillStyle='rgba(255,255,255,.12)'; rr(bx,cyr-8,bw,16,8); c.fill();
     const gb=c.createLinearGradient(bx,0,bx+bw,0); gb.addColorStop(0,'#ffe27a'); gb.addColorStop(1,'#ffb454'); c.fillStyle=gb; rr(bx,cyr-8,Math.max(16,bw*(x.v/max)),16,8); c.fill();
     T(fInt(x.v)+' ovos',W-M-34,cyr+9,'900',quad?22:25,'#fff','right',UD); });
-  y+=bh+(quad?18:20);
+  y+=bh+(quad?14:20);
 
   /* dica (+ alertas do mês no Status) */
   if(!quad){
-    const ch=358; vidro(M,y,IW,ch,36); let yy=y;
-    if(d.tem){ esp('3px'); T('ALERTAS DO MÊS',M+40,yy+52,'700',20,'rgba(255,255,255,.64)'); esp('0px'); const aw=(IW-80-2*16)/3;
-      [[d.novas,'ficaram positivas','#ff8fa3'],[d.subiu,'subiram muito','#ffb454'],[d.neg,'voltaram a 0 ovos','#3ddc84']].forEach(([n,t,cor],i)=>{ const x=M+40+i*(aw+16); rr(x,yy+72,aw,96,22); c.fillStyle='rgba(255,255,255,.07)'; c.fill(); c.fillStyle=cor; c.fillRect(x+18,yy+72,aw-36,5); T(String(n),x+22,yy+130,'900',44,cor,null,UD); T(t,x+22,yy+156,'700',20,'rgba(255,255,255,.8)'); });
-      yy+=190; c.fillStyle='rgba(255,255,255,.14)'; c.fillRect(M+40,yy-8,IW-80,2); }
-    para(DICA_ZAP,M+40,yy+(d.tem?30:70),IW-80,'600',d.tem?24:28,'rgba(255,255,255,.86)',d.tem?32:40,4);
+    locaisBloco(y,200,false); y+=216;
+    const ch=156; vidro(M,y,IW,ch,36); let yy=y;
+    if(d.tem){ const tx2=cabe(d.novas+' ficaram positivas · '+d.subiu+' subiram muito · '+d.neg+' voltaram a 0 ovos',IW-80,'700',23,16); T(tx2.s,M+40,yy+46,'700',tx2.t,'#ffb454'); yy+=26; }
+    para(DICA_ZAP,M+40,yy+(d.tem?50:60),IW-80,'600',21,'rgba(255,255,255,.86)',28,3);
     c.fillStyle='rgba(255,255,255,.14)'; c.fillRect(M,1806,IW,2);
     T('Prefeitura Municipal de Ponta Porã',W/2,1846,'800',25,'#fff','center'); T('SEV - Setor de endemias e vetores · Dados das ovitrampas',W/2,1878,'500',21,'rgba(255,255,255,.64)','center');
   } else {
-    vidro(M,y,IW,100,26); para(DICA_ZAP,M+30,y+40,IW-60,'600',21,'rgba(255,255,255,.88)',29,2);
+    locaisBloco(y,138,true); y+=152; vidro(M,y,IW,76,22); para(DICA_ZAP,M+28,y+32,IW-56,'600',19,'rgba(255,255,255,.88)',25,2);
     c.fillStyle='rgba(255,255,255,.14)'; c.fillRect(M,H-66,IW,2);
     T('Prefeitura Municipal de Ponta Porã · SEV - Setor de endemias e vetores',W/2,H-30,'700',20,'rgba(255,255,255,.8)','center');
   }

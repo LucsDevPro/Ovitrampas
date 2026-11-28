@@ -26,14 +26,16 @@ function locaisDados(i){
     return {...g,m,mp,itens,subs,serie:MESES.map((_,k)=>metPts(g.pts,k))}; }).filter(g=>g.m.n>0);
 }
 function locaisRender(){
-  const el=$('locais'); if(!el) return; if(!temSerie()){ el.innerHTML=''; return; }
-  const i=MESES.length-1, G=locaisDados(i), p=i-1, ant=p>=0?rotMes(MESES[p]):'';
+  const el=$('tab-'+aba); if(!el||(aba!=='aldeias'&&aba!=='rural')) return; if(!temSerie()){ el.innerHTML=''; return; }
+  const i=MESES.length-1, G=locaisDados(i).filter(g=>(aba==='rural')===(g.tipo==='rural')), p=i-1, ant=p>=0?rotMes(MESES[p]):'';
   const dl=(a,b)=>{ if(a===null||a===undefined||b===null||b===undefined) return '<span class="nota">—</span>'; const d=a-b; return d===0?'■ igual':d>0?`<b style="color:#e60026">▲ +${d}</b>`:`<b style="color:#1e9e3e">▼ −${-d}</b>`; };
-  el.innerHTML=G.map(g=>{ const m=g.m;
+  const intro=aba==='rural'?'Ovitrampas da zona rural (Sanga 1 e Sanga 2). Ficam fora da conta da malha da cidade (242 ovitrampas).':'Cada aldeia é contada separadamente e não entra na conta da malha da cidade (242 ovitrampas).';
+  el.innerHTML=`<h2>${aba==='rural'?'Zona rural':'Aldeias'} · ${rotMes(MESES[i])}</h2><p class="intro">${intro} <b>IPO</b> é a porcentagem de armadilhas que tiveram ovos.</p>`+G.map(g=>{ const m=g.m, fx=faixaIPO(m.ipo||0);
     const meses=`<div class="tw" style="max-height:260px"><table><thead><tr><th>Mês</th><th class="n">Ovitrampas</th><th class="n">Positivas</th><th class="n">IPO</th><th class="n">Ovos</th><th class="n">IDO</th><th class="n">IDV</th></tr></thead><tbody>${g.serie.map((s,k)=>s.n?`<tr><td>${rotMes(MESES[k])}</td><td class="n">${s.n}</td><td class="n">${s.pos}</td><td class="n">${fPct(s.ipo)}</td><td class="n">${s.ov}</td><td class="n">${s.ido===null?'—':f1(s.ido)}</td><td class="n">${s.idv===null?'—':f1(s.idv)}</td></tr>`:'').join('')}</tbody></table></div>`;
     const subs=g.subs.length?`<h4>Por sanga / área</h4><div class="tw"><table><thead><tr><th>Área</th><th>Agente</th><th class="n">Ovitrampas</th><th class="n">Positivas</th><th class="n">IPO</th><th class="n">Ovos</th></tr></thead><tbody>${g.subs.map(s=>`<tr><td>${esc(s.nome)}</td><td>${esc(s.resp||'—')}</td><td class="n">${s.m.n}</td><td class="n">${s.m.pos}</td><td class="n">${fPct(s.m.ipo)}</td><td class="n">${s.m.ov}</td></tr>`).join('')}</tbody></table></div>`:'';
     const itens=`<h4>Cada ovitrampa em ${rotMes(MESES[i])}</h4><div class="tw" style="max-height:340px"><table><thead><tr><th>Ovitrampa</th><th>Local</th><th class="n">${ant||'Antes'}</th><th class="n">${rotMes(MESES[i])}</th><th>Mudança</th></tr></thead><tbody>${g.itens.map(x=>`<tr><td>${x.fixa?`<button type="button" class="lk" data-id="${x.id}"><b>${x.id}</b></button>`:'<b>'+esc(x.id)+'</b>'}</td><td>${esc(x.end||'—')}</td><td class="n">${x.a===null?'—':x.a}</td><td class="n"><b>${x.v}</b></td><td>${dl(x.v,x.a)}</td></tr>`).join('')}</tbody></table></div>`;
-    return `<div class="cx loc"><h3>${esc(g.nome)}${g.resp?` <small class="nota">Instalação: ${esc(g.resp)}</small>`:''}</h3>
+    return `<div class="cx loc" style="border-top:6px solid ${fx.cor}"><h3>${esc(g.nome)}${g.resp?` <small class="nota">Instalação: ${esc(g.resp)}</small>`:''}</h3>
+      <p class="risco"><span class="pill" style="background:${fx.cor};color:#fff">${fx.rot}</span> Na prática: ${esc(fraseNaPratica(m.ipo||0))}.</p>
       <div class="gnum" style="display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 10px"><div><b>${m.n}</b><span> ovitrampas</span></div><div><b>${m.pos}</b><span> positivas</span></div><div><b>${fPct(m.ipo)}</b><span> IPO</span></div><div><b>${m.ov}</b><span> ovos</span></div><div><b>${m.ido===null?'—':f1(m.ido)}</b><span> IDO</span></div><div><b>${m.idv===null?'—':f1(m.idv)}</b><span> IDV</span></div></div>
-      ${subs}${itens}<h4>Evolução mês a mês</h4>${meses}</div>`; }).join('')||'<p class="nota">Sem contagem de aldeias ou zona rural.</p>';
+      ${subs}${itens}<h4>Evolução mês a mês</h4>${meses}</div>`; }).join('')||'<p class="nota">Ainda sem contagem neste mês.</p>';
 }

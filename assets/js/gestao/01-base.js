@@ -134,8 +134,8 @@ function resumoAParte(){
   el.innerHTML=cards.length?`<div class="gcards">${cards.map(g=>`<div class="gcard g-${g.cls}"><header><b>${g.tit}</b><small>${g.nota} · ${rotMes(MESES[g.ci])}</small></header><div class="gipo"><b>${fPct(g.n?100*g.pos/g.n:null)}</b><span>IPO</span></div><div class="gnum"><div><b>${g.n}</b><span>Ovitrampas</span></div><div><b>${g.pos}</b><span>Positivos</span></div><div><b>${fOv(g.pos?g.tot/g.pos:null)}</b><span>IDO</span></div><div><b>${fOv(g.tot)}</b><span>Ovos</span></div></div></div>`).join('')}</div><p class="nota">As ovitrampas de pontos estratégicos (borracharias etc.) e de aldeia têm contagem própria: não entram no IPO, IDO e IDV da malha.</p>`:'<p>Nenhuma ovitrampa nesta base.</p>';
 }
 function render(){
-  const l=ptsFil(); chips(); kpis(l); resumoAParte(); locaisRender(); mapaRender(l); tabelaEquipes(); tabelaAgentes(); criticos(l); evolucao(l); cardsEquipes(); alertasRender();
-  if(aba==='mensal') mensalRender(); if(aba==='focos') focosRender(); if(aba==='hist') histRender(); if(aba==='zap') zapRender();
+  const l=ptsFil(); chips(); kpis(l); resumoAParte(); mapaRender(l); tabelaEquipes(); tabelaAgentes(); criticos(l); evolucao(l); cardsEquipes(); alertasRender();
+  if(aba==='mensal') mensalRender(); if(aba==='focos') focosRender(); if(aba==='hist') histRender(); if(aba==='zap') zapRender(); if(aba==='aldeias'||aba==='rural') locaisRender();
   const q=D.gerado?new Date(D.gerado).toLocaleString('pt-BR'):null;
   $('atual').textContent=q?'Dados de '+q:'';
   $('rod').innerHTML=`<b>IPO</b> = ovitrampas positivas (com 1 ovo ou mais) ÷ ovitrampas com contagem. <b>IDO</b> = total de ovos ÷ ovitrampas positivas. <b>IDV</b> = total de ovos ÷ ovitrampas com contagem. Ovitrampas sem contagem não entram nos cálculos.<br>Fonte: arquivos de dados publicados em ${q||'—'}${D.ano?' · ano '+D.ano:''} · Gerado em ${new Date().toLocaleString('pt-BR')}.`;
@@ -169,12 +169,13 @@ async function carrega(novoAno){
   seletorAno(); prepara(); render();
 }
 function mostraAba(a){
-  aba=a; ['resumo','mensal','focos','hist','zap'].forEach(t=>{ $('tab-'+t).classList.toggle('off',t!==a); });
+  aba=a; ['resumo','aldeias','rural','mensal','focos','hist','zap'].forEach(t=>{ $('tab-'+t).classList.toggle('off',t!==a); });
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===a));
   if(a==='mensal') mensalRender(); else if(timer){ clearInterval(timer); timer=null; }
   if(a==='focos') focosRender();
   if(a==='hist') histRender();
   if(a==='zap') zapRender();
+  if(a==='aldeias'||a==='rural') locaisRender();
   if(a==='resumo') setTimeout(()=>mapa&&mapa.invalidateSize(),60);
   updUrl();
 }
