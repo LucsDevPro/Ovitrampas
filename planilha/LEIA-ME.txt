@@ -1,0 +1,5 @@
+PLANILHA MENSAL DE CONTAGENS
+Todo mês: baixe a planilha atualizada no site, entre nesta pasta (planilha) no GitHub,
+clique em "Add file > Upload files", envie o arquivo com o nome  contagens.csv  (substitui o antigo)
+e clique em "Commit changes". Em 2 a 4 minutos o site se atualiza sozinho.
+Acompanhe em "Actions": bolinha verde = deu certo; X vermelho = a planilha tem algum problema.

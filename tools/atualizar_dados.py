@@ -9,9 +9,8 @@ Uso:
   python tools/atualizar_dados.py --manifest                 # só recalcula manifest.json (versões)
 
 Regras (para preservar a integridade dos dados):
-  * data/enderecos.json (ruas, números e coordenadas das ovitrampas) NUNCA é alterado pela planilha.
-    Diferenças de coordenada maiores que 50 m são apenas listadas, para decisão humana.
-    Só são acrescentados ali pontos extras novos (ex.: pontos estratégicos), com a coordenada da planilha.
+  * data/enderecos.json: rua, número e coordenada de cada ovitrampa são SEMPRE os da ÚLTIMA instalação da planilha
+    (cada mudança fica registrada em "correcoes"). Pontos extras novos (PE, aldeias) entram com a coordenada da planilha.
   * data/AAAA.json recebe os meses da planilha. Meses que já existiam e não vêm na planilha são mantidos;
     meses que vêm na planilha substituem os de mesmo mês. Registros de campo ("campo") nunca são tocados.
   * Mês com mais de uma leitura por ovitrampa: usa-se a MÉDIA das leituras (somar dobraria os ovos).

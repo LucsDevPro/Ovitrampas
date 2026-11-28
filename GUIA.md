@@ -40,3 +40,5 @@ Abra só o arquivo da tabela acima; use `grep -n "palavra" assets/js/...` em vez
 
 ## Tema
 `assets/css/tema-escuro.css` = visual escuro premium (opcional; o padrão é claro) nas duas páginas; só sobrescreve cores. Botão "Tema escuro/claro" em cada página (chave `ovTema` no navegador). Para mudar cores do escuro, editar só esse arquivo. Gráficos SVG usam atributos fill/stroke fixos nos JS: ajustes de cor no escuro ficam no fim do tema-escuro.css.
+
+- `planilha/contagens.csv` + `.github/workflows/atualizar-dados.yml`: planilha mensal; ao substituir o CSV no GitHub, os dados se atualizam sozinhos.
