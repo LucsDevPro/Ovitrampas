@@ -55,14 +55,36 @@ let mostraZero=false, mostraCalor=false;
 const GRAD_CALOR={.01:COR_FAIXA[1],.16:COR_FAIXA[1],.17:COR_FAIXA[2],.40:COR_FAIXA[2],.41:COR_FAIXA[3],.82:COR_FAIXA[3],.84:COR_FAIXA[4],1:COR_FAIXA[4]};
 /* mapa de calor: cada ovitrampa positiva esquenta o mapa (mais ovos = mais forte) e o calor se liga até a ovitrampa positiva mais próxima,
    para formar manchas contínuas. 0 ovos não esquenta. */
-function calorCamada(pts){
-  const pos=pts.filter(p=>p[2]>0).map(p=>({la:p[0],lo:p[1],i:Math.min(1,Math.max(.02,p[2]/120))}));
-  const kx=Math.cos(-22.5*Math.PI/180), m=(a,b)=>Math.hypot((a.la-b.la)*111320,(a.lo-b.lo)*111320*kx), saida=pos.map(p=>[p.la,p.lo,p.i]);
-  pos.forEach((p,k)=>{ let bi=-1,bd=Infinity; pos.forEach((q,j)=>{ if(j===k) return; const d=m(p,q); if(d<bd){ bd=d; bi=j; } });
-    if(bi<0||bd>700||bd<25) return; const q=pos[bi], n=Math.floor(bd/25);
-    for(let s=1;s<n;s++){ const f=s/n; saida.push([p.la+(q.la-p.la)*f,p.lo+(q.lo-p.lo)*f,p.i+(q.i-p.i)*f]); } });
-  return L.heatLayer(saida,{radius:26,blur:18,maxZoom:18,max:1,minOpacity:.3,gradient:GRAD_CALOR});
-}
+function calorCamada(pts){ return new CalorTemperatura(pts); }
+/* mapa de calor estilo "temperatura": superfície contínua (azul = poucos ovos → verde → amarelo → laranja → vermelho = muitos ovos) com linhas de contorno brancas.
+   Interpolação por distância inversa; some com suavidade longe das armadilhas, para o nome das ruas continuar visível. */
+const RAMPA_T=[[0,[40,100,255]],[.2,[0,200,255]],[.4,[60,205,90]],[.6,[250,232,40]],[.8,[255,150,20]],[1,[225,30,25]]];
+function corT(t){ for(let i=1;i<RAMPA_T.length;i++){ if(t<=RAMPA_T[i][0]){ const [t0,c0]=RAMPA_T[i-1],[t1,c1]=RAMPA_T[i],f=(t-t0)/(t1-t0); return c0.map((v,k)=>Math.round(v+(c1[k]-v)*f)); } } return RAMPA_T[RAMPA_T.length-1][1]; }
+const CalorTemperatura=L.Layer.extend({
+  initialize(pts){ this.p=pts.map(q=>({la:q[0],lo:q[1],t:Math.pow(Math.min(1,Math.max(0,q[2]/150)),.6)})); },
+  onAdd(m){ this.m=m; this.c=L.DomUtil.create('canvas','leaflet-zoom-hide'); this.c.style.pointerEvents='none'; this.c.style.opacity='.7'; m.getPanes().overlayPane.appendChild(this.c); m.on('moveend zoomend resize',this.draw,this); m.whenReady(()=>this.draw()); },
+  onRemove(m){ m.off('moveend zoomend resize',this.draw,this); this.c.remove(); },
+  draw(){ const m=this.m, sz=m.getSize(), c=this.c, st=5; c.width=sz.x; c.height=sz.y; L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));
+    const ctx=c.getContext('2d'); ctx.clearRect(0,0,sz.x,sz.y); if(!this.p.length) return;
+    const pp=this.p.map(q=>{ const pt=m.latLngToContainerPoint([q.la,q.lo]); return {x:pt.x,y:pt.y,t:q.t}; });
+    const mpp=40075016.686*Math.cos(-22.5*Math.PI/180)/(256*Math.pow(2,m.getZoom())), nn=pp.map((q,k)=>{ let d=1e9; pp.forEach((o,j)=>{ if(j!==k){ const e=Math.hypot(q.x-o.x,q.y-o.y); if(e<d) d=e; } }); return d<1e9?d:0; }), avg=nn.reduce((x,y)=>x+y,0)/nn.length, r0=Math.max(130/mpp,1.8*avg), r1=r0+Math.max(200/mpp,2.2*avg);
+    const nx=Math.ceil(sz.x/st)+1, ny=Math.ceil(sz.y/st)+1, V=new Float32Array(nx*ny), A=new Float32Array(nx*ny), img=ctx.createImageData(sz.x,sz.y);
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const x=i*st,y=j*st; let sw=0,sv=0,dm=1e9;
+      for(const q of pp){ const d2=(q.x-x)**2+(q.y-y)**2+4, w=1/d2; sw+=w; sv+=w*q.t; const d=Math.sqrt(d2); if(d<dm) dm=d; }
+      V[j*nx+i]=sv/sw; A[j*nx+i]=dm<=r0?1:dm>=r1?0:1-(dm-r0)/(r1-r0); }
+    for(let y=0;y<sz.y;y++) for(let x=0;x<sz.x;x++){ const fx=x/st, fy=y/st, i=Math.min(nx-2,Math.floor(fx)), j=Math.min(ny-2,Math.floor(fy)), u=fx-i, v=fy-j, k=j*nx+i;
+      const val=(V[k]*(1-u)+V[k+1]*u)*(1-v)+(V[k+nx]*(1-u)+V[k+nx+1]*u)*v, al=(A[k]*(1-u)+A[k+1]*u)*(1-v)+(A[k+nx]*(1-u)+A[k+nx+1]*u)*v, col=corT(val), o=(y*sz.x+x)*4;
+      img.data[o]=col[0]; img.data[o+1]=col[1]; img.data[o+2]=col[2]; img.data[o+3]=Math.round(255*Math.min(1,al*1.15)); }
+    ctx.putImageData(img,0,0);
+    /* linhas de contorno (marching squares) */
+    ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=1.3; ctx.lineJoin='round'; ctx.beginPath();
+    [.15,.3,.45,.6,.75,.9].forEach(L0=>{ for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){ const k=j*nx+i; if(A[k]<.45||A[k+1]<.45||A[k+nx]<.45||A[k+nx+1]<.45) continue;
+      const tl=V[k],tr=V[k+1],br=V[k+nx+1],bl=V[k+nx], cs=(tl>L0?8:0)|(tr>L0?4:0)|(br>L0?2:0)|(bl>L0?1:0); if(cs===0||cs===15) continue;
+      const x=i*st,y=j*st, I=(a,b)=>(L0-a)/(b-a), E={t:[x+I(tl,tr)*st,y],r:[x+st,y+I(tr,br)*st],b:[x+I(bl,br)*st,y+st],l:[x,y+I(tl,bl)*st]};
+      const T={1:['l','b'],2:['b','r'],3:['l','r'],4:['t','r'],5:['t','l','b','r'],6:['t','b'],7:['t','l'],8:['t','l'],9:['t','b'],10:['t','r','l','b'],11:['t','r'],12:['l','r'],13:['b','r'],14:['l','b']}[cs];
+      for(let q=0;q<T.length;q+=2){ ctx.moveTo(...E[T[q]]); ctx.lineTo(...E[T[q+1]]); } } });
+    ctx.stroke(); }
+});
 function mapaRender(l){
   if(!mapa){
     mapa=L.map('mapa',{scrollWheelZoom:false});
