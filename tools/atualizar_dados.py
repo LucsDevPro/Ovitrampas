@@ -167,7 +167,7 @@ def categoria(idt):
     t = str(idt).strip()
     if re.fullmatch(r'\d+', t): return 'malha'
     if re.search(r'(^|[\s._-])P\.?\s?E\.?($|[\s._-])', t, re.I): return 'pe'
-    if re.search(r'(^|[\s._-])A\.?\s?I\.?($|[\s._-])', t, re.I): return 'ai'
+    if re.search(r'(^|[\s._-])A\.?\s?[IKL]\.?($|[\s._-])', t, re.I): return 'ai'
     return 'outro'
 
 def arred(x):

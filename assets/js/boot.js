@@ -4,7 +4,7 @@
    · service worker (funcionamento sem internet e atualização controlada). */
 (function(){
   'use strict';
-  const SCRIPT=document.currentScript, RAIZ=new URL('../../',SCRIPT.src).href, VERSAO='bd50c4f0';
+  const SCRIPT=document.currentScript, RAIZ=new URL('../../',SCRIPT.src).href, VERSAO='5b0d5d53';
   window.SITE={raiz:RAIZ,versao:VERSAO};
 
   /* ---- hash FNV-1a (mesmo cálculo de tools/atualizar_dados.py) ---- */
@@ -15,7 +15,7 @@
   window.categoriaPonto=id=>{ const t=String(id).trim();
     if(/^\d+$/.test(t)) return 'malha';
     if(/(^|[\s._-])P\.?\s?E\.?($|[\s._-])/i.test(t)) return 'pe';
-    if(/(^|[\s._-])A\.?\s?I\.?($|[\s._-])/i.test(t)) return 'ai';
+    if(/(^|[\s._-])A\.?\s?[IKL]\.?($|[\s._-])/i.test(t)) return 'ai';
     return 'outro'; };
   /* ---- faixas de ovos: cores fortes (família da logo) + uma FORMA por faixa, para quem imprime sem cor ou tem daltonismo.
          Limites das faixas inalterados: 0 · 1–20 · 21–50 · 51–100 · 101+ · sem informação. ---- */
