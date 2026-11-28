@@ -10,10 +10,10 @@ const respRural=()=>{ const n=[...new Set(AGS.filter(a=>!a.equipe&&a.nome).map(a
 /* grupos: cada um com a lista de pontos e como ler a série (extras têm a própria; ovitrampas fixas usam SERIE) */
 function locaisGrupos(){
   const g=[];
-  ['lima','kokue','ai'].forEach(k=>{ const L=EXTRAS.filter(e=>chaveExtra(e)===k); if(L.length) g.push({k,tipo:'aldeia',nome:ALDEIAS[k],pts:L.map(e=>({id:e.id,end:'Aldeia '+(k==='lima'?'Lima Campo':k==='kokue'?'Kokue-i':''),s:e.serie}))}); });
+  ['lima','kokue','ai'].forEach(k=>{ const L=EXTRAS.filter(e=>chaveExtra(e)===k); if(L.length) g.push({k,tipo:'aldeia',nome:ALDEIAS[k],pts:L.map(e=>({id:e.id,end:'Aldeia '+(k==='lima'?'Lima Campo':k==='kokue'?'Kokue-i':''),s:e.serie,lat:parseFloat(e.lat),lon:parseFloat(e.lon)}))}); });
   const ags=AGS.filter(a=>!a.equipe);
   if(ags.length) g.push({k:'rural',tipo:'rural',nome:'Zona rural',resp:respRural(),subs:ags.map(a=>({nome:a.area||('Zona '+a.zona),resp:a.nome,ids:a.lista.map(o=>o.id)})),
-    pts:ags.flatMap(a=>a.lista.map(o=>({id:o.id,end:o.end||'',s:SERIE[o.id]||[],fixa:true,area:a.area})))});
+    pts:ags.flatMap(a=>a.lista.map(o=>({id:o.id,end:o.end||'',s:SERIE[o.id]||[],fixa:true,area:a.area,lat:o.lat,lon:o.lon})))});
   return g;
 }
 function metPts(L,i){ let n=0,pos=0,ov=0; L.forEach(p=>{ const v=p.s[i]; if(v===null||v===undefined) return; n++; ov+=v; if(v>0) pos++; });
@@ -21,7 +21,7 @@ function metPts(L,i){ let n=0,pos=0,ov=0; L.forEach(p=>{ const v=p.s[i]; if(v===
 function locaisDados(i){
   const p=i-1;
   return locaisGrupos().map(g=>{ const m=metPts(g.pts,i), mp=p>=0?metPts(g.pts,p):null;
-    const itens=g.pts.map(x=>({id:x.id,end:x.end,v:x.s[i]===undefined?null:x.s[i],a:p>=0&&x.s[p]!==undefined?x.s[p]:null,fixa:x.fixa,area:x.area})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v);
+    const itens=g.pts.map(x=>({id:x.id,end:x.end,v:x.s[i]===undefined?null:x.s[i],a:p>=0&&x.s[p]!==undefined?x.s[p]:null,fixa:x.fixa,area:x.area,lat:x.lat,lon:x.lon})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v);
     const subs=(g.subs||[]).map(s=>{ const L=g.pts.filter(x=>s.ids.indexOf(x.id)>=0); return {nome:s.nome,resp:s.resp,m:metPts(L,i),mp:p>=0?metPts(L,p):null}; });
     return {...g,m,mp,itens,subs,serie:MESES.map((_,k)=>metPts(g.pts,k))}; }).filter(g=>g.m.n>0);
 }
@@ -29,6 +29,7 @@ function locaisRender(){
   const el=$('tab-'+aba); if(!el||(aba!=='aldeias'&&aba!=='rural')) return; if(!temSerie()){ el.innerHTML=''; return; }
   const i=MESES.length-1, intro=aba==='rural'?'Ovitrampas da zona rural (Sanga 1 e Sanga 2). Ficam fora da conta da malha da cidade (242 ovitrampas).':'Cada aldeia é contada separadamente e não entra na conta da malha da cidade (242 ovitrampas).';
   el.innerHTML=`<h2>${aba==='rural'?'Zona rural':'Aldeias'} · ${rotMes(MESES[i])}</h2><p class="intro">${intro} <b>IPO</b> é a porcentagem de armadilhas que tiveram ovos.</p>`+locaisHtml(aba==='rural');
+  locaisMapas(aba==='rural');
 }
 function locaisHtml(rural){
   const i=MESES.length-1, G=locaisDados(i).filter(g=>rural===(g.tipo==='rural')), p=i-1, ant=p>=0?rotMes(MESES[p]):'';
@@ -40,5 +41,23 @@ function locaisHtml(rural){
     return `<div class="cx loc" style="border-top:6px solid ${fx.cor}"><h3>${esc(g.nome)}${g.resp?` <small class="nota">Instalação: ${esc(g.resp)}</small>`:''}</h3>
       <p class="risco"><span class="pill" style="background:${fx.cor};color:#fff">${fx.rot}</span> Na prática: ${esc(fraseNaPratica(m.ipo||0))}.</p>
       <div class="gnum" style="display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 10px"><div><b>${m.n}</b><span> ovitrampas</span></div><div><b>${m.pos}</b><span> positivas</span></div><div><b>${fPct(m.ipo)}</b><span> IPO</span></div><div><b>${m.ov}</b><span> ovos</span></div><div><b>${m.ido===null?'—':f1(m.ido)}</b><span> IDO</span></div><div><b>${m.idv===null?'—':f1(m.idv)}</b><span> IDV</span></div></div>
+      <h4>Mapa de calor · ${esc(g.nome)}</h4><p class="nota" style="margin:0 0 6px">Quanto mais quente a cor (amarelo, laranja, vermelho), mais ovos foram encontrados naquele ponto. Toque numa armadilha para ver o número de ovos.</p><div class="mapaLoc" data-g="${g.k}"></div><div class="legLoc">${FAIXAS.map(([t,c],j)=>`<span>${svgFaixa(j,c,16)}${t}</span>`).join('')}</div>
       ${subs}${itens}<h4>Evolução mês a mês</h4>${meses}</div>`; }).join('')||'<p class="nota">Ainda sem contagem neste mês.</p>';
+}
+
+/* mapa de calor de cada aldeia e da zona rural (um mapa por grupo) */
+const MAPAS_LOC=[];
+function locaisMapas(rural){
+  MAPAS_LOC.splice(0).forEach(m=>{ try{ m.remove(); }catch(e){} });
+  const G=locaisDados(MESES.length-1).filter(g=>rural===(g.tipo==='rural'));
+  document.querySelectorAll('#tab-'+(rural?'rural':'aldeias')+' .mapaLoc').forEach(div=>{
+    const g=G.find(x=>x.k===div.dataset.g); if(!g) return;
+    const m=L.map(div,{scrollWheelZoom:false}), ruas=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Mapa © Esri, HERE, Garmin, OpenStreetMap'}),
+      sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri, Maxar'})]);
+    ruas.addTo(m); L.control.layers({'Ruas':ruas,'Satélite':sat},null,{collapsed:true}).addTo(m); m.on('click',()=>m.scrollWheelZoom.enable());
+    const P=g.itens.filter(x=>isFinite(x.lat)&&isFinite(x.lon)), ll=P.map(x=>[x.lat,x.lon]);
+    if(P.length) m.addLayer(calorCamada(P.map(x=>[x.lat,x.lon,x.v||0])));
+    P.slice().sort((a,b)=>a.v-b.v).forEach(x=>marcaFaixa(x.lat,x.lon,x.v).bindPopup(`<b>Ovitrampa ${esc(x.id)}</b><br>${esc(x.end||'')}<br>Ovos: <b>${x.v}</b>`).addTo(m));
+    if(ll.length) m.fitBounds(ll,{padding:[30,30],maxZoom:17}); else m.setView([-22.536,-55.726],12);
+    MAPAS_LOC.push(m); setTimeout(()=>m.invalidateSize(),80); });
 }
