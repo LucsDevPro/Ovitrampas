@@ -17,12 +17,12 @@ function agoraLista(){
 }
 function agoraHtml(){
   const i=MESES.length-1, L=agoraLista(); if(!L.length) return '<p class="nota">Nenhuma ovitrampa pede atenção neste mês.</p>';
-  return `<div class="tw"><table><thead><tr><th>Ovitrampa</th><th>Endereço</th><th>Agente</th><th class="n">${i>0?rotMes(MESES[i-1]):'Antes'}</th><th class="n">${rotMes(MESES[i])}</th><th>Motivo</th></tr></thead><tbody>${L.map(x=>{ const a=POR_ID[x.o.id]; return `<tr><td><button type="button" class="lk" data-id="${x.o.id}"><b>${x.o.id}</b></button></td><td>${esc(x.o.end||'—')}</td><td>${a?esc(nomeAg(a)):'—'}</td><td class="n">${x.a===null||x.a===undefined?'—':x.a}</td><td class="n"><b>${x.v}</b></td><td><div class="motivos">${x.tags.map(t=>`<span class="pill mt" style="background:${t[1]};color:#fff">${t[0]}</span>`).join('')}</div></td></tr>`; }).join('')}</tbody></table></div>`;
+  return `<div class="tw"><table><thead><tr><th>Ovitrampa</th><th>Endereço</th><th class="tec">Agente</th><th class="n">${i>0?rotMes(MESES[i-1]):'Antes'}</th><th class="n">${rotMes(MESES[i])}</th><th>Motivo</th></tr></thead><tbody>${L.map(x=>{ const a=POR_ID[x.o.id]; return `<tr><td><button type="button" class="lk" data-id="${x.o.id}"><b>${x.o.id}</b></button></td><td>${esc(x.o.end||'—')}</td><td class="tec">${a?esc(nomeAg(a)):'—'}</td><td class="n">${x.a===null||x.a===undefined?'—':x.a}</td><td class="n"><b>${x.v}</b></td><td><div class="motivos">${x.tags.map(t=>`<span class="pill mt" style="background:${t[1]};color:#fff">${t[0]}</span>`).join('')}</div></td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function faixaRender(){
   const f=$('faixa-risco'), a=$('agora'); if(!f||!a) return; analisesRender();
   if(!temSerie()){ f.innerHTML=''; a.innerHTML=''; return; }
-  f.innerHTML=faixaHtml(); a.innerHTML=`<h2>O que fazer agora</h2><p class="intro">Ovitrampas que pedem atenção primeiro: ficaram positivas, subiram muito ou estão entre as 10 com mais ovos. Toque no número para ver o histórico.</p>`+agoraHtml();
+  f.innerHTML=faixaHtml(); a.innerHTML=`<h2>O que fazer agora</h2><p class="concl">${agoraConclusao()}</p><p class="intro">Ovitrampas que pedem atenção primeiro: ficaram positivas, subiram muito ou estão entre as 10 com mais ovos. Toque no número para ver o histórico.</p>`+agoraHtml();
 }
 /* (6) detalhes técnicos escondidos por padrão */
 function detalhes(on){ document.body.classList.toggle('ver-det',on); const b=$('btnDet'); if(b) b.textContent=on?'Esconder detalhes técnicos':'Ver detalhes técnicos'; try{ localStorage.setItem('ovDet',on?'1':'0'); }catch(e){} setTimeout(()=>{ try{ mapa&&mapa.invalidateSize(); }catch(e){} },80); }
@@ -33,10 +33,10 @@ function relatorio(){
   let r=$('relat'); if(!r){ r=document.createElement('div'); r.id='relat'; document.body.appendChild(r); }
   const todos=AGS.flatMap(a=>a.lista), m=metMes(todos,i);
   r.innerHTML=`<section class="pg rel-capa"><img src="assets/img/logo-2x.png" alt="" height="90"><h1>Relatório mensal das ovitrampas</h1><h2>${esc(cap1(nomeMes(MESES[i])))}</h2><p>Ponta Porã/MS · SEV - Setor de endemias e vetores</p><p class="nota">Gerado em ${new Date().toLocaleDateString('pt-BR')}</p></section>
-  <section class="pg"><h2>Situação do mês</h2>${faixaHtml()}<div class="gnum" style="display:flex;gap:22px;flex-wrap:wrap;margin:12px 0"><div><b>${m.n}</b><span> ovitrampas com contagem</span></div><div><b>${m.pos}</b><span> com ovos</span></div><div><b>${fInt(m.ov)}</b><span> ovos</span></div><div><b>${m.ido===null?'—':f1(m.ido)}</b><span> IDO</span></div><div><b>${m.idv===null?'—':f1(m.idv)}</b><span> IDV</span></div></div>
+  <section class="pg"><h2>Situação do mês</h2>${faixaHtml()}<div class="gnum" style="display:flex;gap:22px;flex-wrap:wrap;margin:12px 0"><div><b>${m.n}</b><span> ovitrampas com contagem</span></div><div><b>${m.pos}</b><span> com ovos</span></div><div><b>${fInt(m.ov)}</b><span> ovos</span></div><div><b>${m.ido===null?'—':f1(m.ido)}</b><span> média de ovos nas positivas</span></div><div><b>${m.idv===null?'—':f1(m.idv)}</b><span> média de ovos por armadilha</span></div></div>
     <h2>O que fazer agora</h2>${agoraHtml()}</section>
   <section class="pg"><h2>Evolução e comparação</h2>${graficosHtml()}<h2>Onde agir primeiro</h2>${rankingHtml()}</section>
-  <section class="pg"><h2>Ovitrampas reincidentes</h2>${reincHtml()}<p class="nota">IPO = armadilhas com ovos ÷ armadilhas com contagem. IDO = ovos ÷ armadilhas com ovos. IDV = ovos ÷ armadilhas com contagem.</p></section>
+  <section class="pg"><h2>Ovitrampas reincidentes</h2>${reincHtml()}<p class="nota">Com ovos (%) = armadilhas com ovos ÷ armadilhas com contagem (IPO). Média nas positivas = ovos ÷ armadilhas com ovos (IDO). Média geral = ovos ÷ armadilhas com contagem (IDV).</p></section>
   <section class="pg" id="rel-ald"><h2>Aldeias</h2>${locaisHtml(false)}</section>
   <section class="pg" id="rel-rur"><h2>Zona rural</h2>${locaisHtml(true)}</section>`;
   document.body.classList.add('prn-rel');
