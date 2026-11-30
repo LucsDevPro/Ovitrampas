@@ -18,15 +18,15 @@ function barrasEquipe(){
   return ch.map(k=>{ const l=AGS.filter(a=>(a.equipe||0)===k).flatMap(a=>a.lista), m=metMes(l,i), f=faixaIPO(m.ipo||0);
     return `<div class="hbar"><span>${k?'Equipe '+k:'Zona rural'}</span><div class="hb"><i style="width:${Math.min(100,m.ipo||0)}%;background:${f.cor}"></i></div><b>${fPct(m.ipo)} <small>${iconeRisco(f)} ${f.rot.replace('Risco ','')}</small></b></div>`; }).join('');
 }
-function graficosHtml(){ return `<div class="duas"><div class="cx"><h3>${tituloGrafico()}</h3><p class="nota" style="margin:0 0 4px">A linha mostra a porcentagem de armadilhas com ovos: descendo, a situação melhora; subindo, piora. A linha verde tracejada é o limite de risco baixo (20%): o ideal é ficar abaixo dela.</p>${graficoIPO()}</div>
-  <div class="cx"><h3>${tituloEquipes()}</h3><p class="nota" style="margin:0 0 8px">Quanto maior a barra, mais armadilhas com ovos naquela equipe.</p>${barrasEquipe()}</div></div>`; }
+function graficosHtml(){ return `<div class="cx"><h3>${tituloGrafico()}</h3><p class="nota" style="margin:0 0 4px">A linha mostra a porcentagem de armadilhas com ovos: descendo, a situação melhora; subindo, piora. A linha verde tracejada é o limite de risco baixo (20%): o ideal é ficar abaixo dela.</p>${graficoIPO()}</div>`; }
+function equipesHtml(){ return `<div class="cx"><h3>${tituloEquipes()}</h3><p class="nota" style="margin:0 0 8px">Quanto maior a barra, mais armadilhas com ovos naquela equipe.</p>${barrasEquipe()}</div>`; }
 /* 3) onde agir primeiro: bairros/áreas e ruas */
-function rankingHtml(){
+function rankingHtml(top){ top=top||10;
   const i=ultimoMes(), p=i-1, A=new Map(), R=new Map();
   agFil().forEach(a=>{ const e=A.get(a.area)||{nome:a.area,l:[]}; e.l.push(...a.lista); A.set(a.area,e); });
   ptsFil().forEach(o=>{ const v=vMes(o,i); if(v===null||!o.end) return; const rua=o.end.split(',')[0].trim(), e=R.get(rua)||{rua,n:0,pos:0,ov:0}; e.n++; e.ov+=v; if(v>0) e.pos++; R.set(rua,e); });
-  const ar=[...A.values()].map(e=>({...e,m:metMes(e.l,i),mp:p>=0?metMes(e.l,p):null})).filter(e=>e.m.n).sort((a,b)=>b.m.ov-a.m.ov).slice(0,10);
-  const ru=[...R.values()].filter(e=>e.ov>0).sort((a,b)=>b.ov-a.ov).slice(0,10), mxA=Math.max(1,...ar.map(e=>e.m.ov)), mxR=Math.max(1,...ru.map(e=>e.ov));
+  const ar=[...A.values()].map(e=>({...e,m:metMes(e.l,i),mp:p>=0?metMes(e.l,p):null})).filter(e=>e.m.n).sort((a,b)=>b.m.ov-a.m.ov).slice(0,top);
+  const ru=[...R.values()].filter(e=>e.ov>0).sort((a,b)=>b.ov-a.ov).slice(0,top), mxA=Math.max(1,...ar.map(e=>e.m.ov)), mxR=Math.max(1,...ru.map(e=>e.ov));
   const dl=(a,b)=>{ if(b===null||b===undefined||a===null) return '—'; const d=a-b; return Math.abs(d)<.05?'■ igual':d>0?`<b style="color:#e60026">▲ +${f1(d)}</b>`:`<b style="color:#1e9e3e">▼ ${f1(d)}</b>`; };
   return `<div class="duas"><div class="cx"><h3>Bairros / áreas com mais ovos</h3><p class="nota" style="margin:0 0 6px">Onde mais ovos foram encontrados em ${rotMes(MESES[i])}. A coluna "Mudança" compara a porcentagem de armadilhas com ovos com o mês anterior (em pontos percentuais).</p><div class="tw"><table><thead><tr><th>Bairro / área</th><th class="n tec">Ovitrampas</th><th class="n">Com ovos (%)</th><th class="n">Ovos</th><th>Mudança</th></tr></thead><tbody>${ar.map(e=>`<tr><td><b>${esc(e.nome)}</b><div class="barr"><i style="width:${100*e.m.ov/mxA}%"></i></div></td><td class="n tec">${e.m.n}</td><td class="n">${fPct(e.m.ipo)}</td><td class="n"><b>${fInt(e.m.ov)}</b></td><td>${dl(e.m.ipo,e.mp?e.mp.ipo:null)}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="cx"><h3>Ruas com mais ovos</h3><p class="nota" style="margin:0 0 6px">Soma dos ovos das armadilhas de cada rua em ${rotMes(MESES[i])}.</p><div class="tw"><table><thead><tr><th>Rua</th><th class="n tec">Armadilhas</th><th class="n">Com ovos</th><th class="n">Ovos</th></tr></thead><tbody>${ru.map(e=>`<tr><td><b>${esc(e.rua)}</b><div class="barr"><i style="width:${100*e.ov/mxR}%"></i></div></td><td class="n tec">${e.n}</td><td class="n">${e.pos}</td><td class="n"><b>${fInt(e.ov)}</b></td></tr>`).join('')}</tbody></table></div></div></div>`;
@@ -39,9 +39,9 @@ function reincHtml(){
   return `<p class="nota" style="margin:0 0 6px"><b>${L.length}</b> ovitrampas tiveram ovos por 3 meses seguidos ou mais. São os focos que não se resolvem sozinhos e merecem inspeção e ação de bloqueio.</p><div class="tw" style="max-height:420px"><table><thead><tr><th>Ovitrampa</th><th>Endereço</th><th class="tec">Agente</th><th class="n">Meses seguidos</th><th>Últimos 6 meses</th><th class="n">Ovos em ${rotMes(MESES[i])}</th></tr></thead><tbody>${L.slice(0,30).map(x=>{ const a=POR_ID[x.o.id]; return `<tr><td><button type="button" class="lk" data-id="${x.o.id}"><b>${x.o.id}</b></button></td><td>${esc(x.o.end||'—')}</td><td class="tec">${a?esc(nomeAg(a)):'—'}</td><td class="n"><span class="pill mt" style="background:#7b1fa2;color:#fff;width:96px">${x.s} meses</span></td><td>${spark(MESES.slice(-6).map((_,k)=>vMes(x.o,MESES.length-6+k)),110,26)}</td><td class="n"><b>${x.v}</b></td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function analisesRender(){
-  const g=$('graficos'), r=$('ranking'), c=$('reinc'); if(!g) return;
-  if(!temSerie()){ g.innerHTML=r.innerHTML=c.innerHTML=''; return; }
-  g.innerHTML='<h2>Evolução e comparação</h2>'+graficosHtml();
+  const g=$('graficos'), r=$('ranking'), c=$('reinc'), q=$('eqbarras'); if(!g) return;
+  if(!temSerie()){ g.innerHTML=r.innerHTML=c.innerHTML=q.innerHTML=''; return; }
+  g.innerHTML='<h2>Como a situação evoluiu</h2>'+graficosHtml(); q.innerHTML='<h2>Situação de cada equipe</h2>'+equipesHtml();
   r.innerHTML='<h2>Onde agir primeiro</h2><p class="concl">'+rankingConclusao()+'</p>'+rankingHtml();
   c.innerHTML='<h2>Ovitrampas reincidentes</h2>'+reincHtml();
 }

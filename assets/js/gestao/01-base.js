@@ -191,14 +191,14 @@ async function carrega(novoAno){
   seletorAno(); prepara(); render();
 }
 function mostraAba(a){
-  aba=a; ['resumo','aldeias','rural','mensal','focos','hist','zap'].forEach(t=>{ $('tab-'+t).classList.toggle('off',t!==a); });
+  aba=a; ['resumo','onde','mapa','aldeias','rural','mensal','focos','hist','zap'].forEach(t=>{ $('tab-'+t).classList.toggle('off',t!==a); });
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===a));
   if(a==='mensal') mensalRender(); else if(timer){ clearInterval(timer); timer=null; }
   if(a==='focos') focosRender();
   if(a==='hist') histRender();
   if(a==='zap') zapRender();
   if(a==='aldeias'||a==='rural') locaisRender();
-  if(a==='resumo') setTimeout(()=>mapa&&mapa.invalidateSize(),60);
+  if(a==='mapa') setTimeout(()=>mapa&&mapa.invalidateSize(),60);
   updUrl();
 }
 function updUrl(){ try{ const u=new URL(location.href); filtro===null?u.searchParams.delete('equipe'):u.searchParams.set('equipe',filtro); aba==='resumo'?u.searchParams.delete('aba'):u.searchParams.set('aba',aba); (aba==='mensal'&&MESES.length)?u.searchParams.set('mes',MESES[mesSel]):u.searchParams.delete('mes'); history.replaceState(null,'',u); }catch(e){} }
@@ -206,7 +206,7 @@ function imprime(tudo){
   const atual=aba, bs=[[typeof mapa!=='undefined'?mapa:null],[typeof mapaM!=='undefined'?mapaM:null]].map(([m])=>{ try{ return m?[m,m.getBounds()]:null; }catch(e){ return null; } }).filter(Boolean);
   const depois=()=>{ setTimeout(()=>{ bs.forEach(([m,b])=>{ try{ m.invalidateSize({animate:false}); m.fitBounds(b,{animate:false}); }catch(e){} }); setTimeout(()=>window.print(),500); },150); };
   window.onafterprint=()=>{ window.onafterprint=null; mostraAba(atual); };
-  if(tudo){ ['resumo','mensal','focos'].forEach(t=>$('tab-'+t).classList.remove('off')); aba='mensal'; mensalRender(); focosRender(); }
+  if(tudo){ ['resumo','onde','mapa','mensal','focos'].forEach(t=>$('tab-'+t).classList.remove('off')); aba='mensal'; mensalRender(); focosRender(); }
   depois();
 }
 document.addEventListener('click',e=>{
