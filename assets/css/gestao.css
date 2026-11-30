@@ -469,3 +469,15 @@ html[data-tema=escuro] .maisbt summary{background:#131d30;color:#cfe0f7;border-c
 @media(max-width:700px){.top .acoes{flex-basis:100%;justify-content:flex-start}.maisbox{left:0;right:auto}}
 .top{overflow:visible!important;z-index:40}.top::before,.top::after{pointer-events:none}
 @media(min-width:701px){.tabs{display:flex;width:100%;box-sizing:border-box;gap:2px;padding:6px}.tabs button{flex:1 1 auto;padding:9px 10px;font-size:13px;white-space:nowrap;text-align:center}}
+/* celular: primeira tela mais útil (cabeçalho compacto, sem filtros abertos) e ícones em todas as abas */
+@media(max-width:700px){
+  .top{padding:10px 14px 12px!important;gap:8px 12px}.brand{gap:10px}.brand img{height:42px;width:auto}
+  .brand h1{font-size:17px!important;line-height:1.15}.brand p{font-size:10px!important;letter-spacing:.03em}
+  .top .acoes{gap:6px}.top .acoes button,.maisbt summary{padding:6px 11px!important;font-size:12px!important}
+  .tabs button[data-t=onde]::before{content:'🎯'}.tabs button[data-t=mapa]::before{content:'🗺️'}
+  .tabs button{min-width:74px}
+  #introAba{font-size:14px;margin:8px 2px 10px}.faixaRisco{padding:12px 14px!important}.faixaRisco .fr-num b{font-size:44px}
+  .guia{margin:8px 0 4px}.guia summary{padding:9px 0;font-size:14px}
+  main{padding-left:12px;padding-right:12px}
+}
+@media(max-width:700px){.tw td,.tw th{padding:8px 8px!important;font-size:13px}.barr{display:none}.tw thead th{font-size:10px}.pill.mt{width:auto;padding:3px 9px}}

@@ -8,16 +8,16 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preload" href="assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/unbounded-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css?v=e704d7d7">
-<link rel="stylesheet" href="assets/vendor/leaflet.css?v=e704d7d7">
-<link rel="stylesheet" href="assets/css/gestao.css?v=e704d7d7">
+<link rel="stylesheet" href="assets/css/tokens.css?v=ada14098">
+<link rel="stylesheet" href="assets/vendor/leaflet.css?v=ada14098">
+<link rel="stylesheet" href="assets/css/gestao.css?v=ada14098">
 <link rel="stylesheet" href="assets/css/tema-escuro.css?v=0">
 <script>var m="claro";try{if(localStorage.getItem("ovTema")==="escuro")m="escuro"}catch(e){}document.documentElement.setAttribute("data-tema",m)</script>
 </head>
 <body data-pagina="gestao">
 <div id="splash" role="status"><div data-splash-txt>Carregando dados…</div></div>
 <header class="top">
-  <div class="brand"><img alt="Prefeitura Municipal de Ponta Porã" src="assets/img/logo-2x.png?v=e704d7d7" width="158" height="60"><div><h1>Painel de gestão — ovitrampas</h1><p>SEV - Setor de endemias e vetores · Ponta Porã/MS</p></div></div>
+  <div class="brand"><img alt="Prefeitura Municipal de Ponta Porã" src="assets/img/logo-2x.png?v=ada14098" width="158" height="60"><div><h1>Painel de gestão — ovitrampas</h1><p>SEV - Setor de endemias e vetores · Ponta Porã/MS</p></div></div>
   <div class="kpis hk" id="kpis" aria-label="Indicadores gerais"></div>
   <div class="acoes noprint"><span id="atual"></span><button id="btnRelEx" class="pri" type="button">Relatório executivo (2 páginas)</button><button id="btnImp" type="button">Imprimir esta aba</button><button id="btnTema" type="button" aria-pressed="false">Tema escuro</button>
     <details class="maisbt"><summary>Mais opções</summary><div class="maisbox"><button id="btnRel" type="button">Relatório completo (PDF)</button><button id="btnImpTudo" type="button">Imprimir tudo</button><button id="btnDet" type="button">Ver detalhes técnicos</button><label class="anosel" for="selAno">Ano <select id="selAno" aria-label="Ano dos resultados"></select></label><button id="btnRec" type="button">Atualizar dados</button><a class="bt" id="linkApp" href="index.html">Mapa de campo</a></div></details></div>
@@ -29,11 +29,11 @@
   <nav class="tabs noprint" id="tabs" aria-label="Seções do painel"><button type="button" data-t="resumo" class="on">Situação</button><button type="button" data-t="onde">Onde agir</button><button type="button" data-t="mapa">Mapa</button><button type="button" data-t="aldeias">Aldeias</button><button type="button" data-t="rural">Zona rural</button><button type="button" data-t="mensal">Análise anual</button><button type="button" data-t="focos">Focos e alertas</button><button type="button" data-t="hist">Histórico por ovitrampa</button><button type="button" data-t="zap">Resumo para WhatsApp</button></nav>
   <details class="guia noprint" id="guia"><summary>Como ler este painel (guia rápido)</summary>
     <div class="guia-g"><div><h4>O que é uma ovitrampa?</h4><p>Uma armadilha com água onde o mosquito da dengue (<i>Aedes aegypti</i>) põe ovos. Os agentes recolhem e contam os ovos de cada uma, todo mês.</p></div>
-    <div><h4>IPO · armadilhas com ovos</h4><p>De cada 100 armadilhas, quantas tiveram ovos. Quanto maior, mais mosquitos na região. É o número principal do painel.</p></div>
-    <div><h4>IDO e IDV · quantidade de ovos</h4><p>IDO: média de ovos só nas armadilhas que tiveram ovos. IDV: média considerando todas as armadilhas. Mostram a intensidade do problema.</p></div>
+    <div><h4>Armadilhas com ovos (IPO)</h4><p>De cada 100 armadilhas, quantas tiveram ovos. Quanto maior, mais mosquitos na região. É o número principal do painel.</p></div>
+    <div><h4>Quantidade de ovos (IDO e IDV)</h4><p>Média nas positivas (IDO): média de ovos só nas armadilhas que tiveram ovos. Média geral (IDV): média considerando todas as armadilhas. Aparecem em "Ver detalhes técnicos".</p></div>
     <div><h4>Cores de risco</h4><p><b style="color:#1e9e3e">Verde, risco baixo:</b> menos de 20% das armadilhas com ovos.<br><b style="color:#d98a00">Amarelo, risco médio:</b> de 20% a menos de 40%.<br><b style="color:#e60026">Vermelho, risco alto:</b> 40% ou mais.</p></div>
     <div><h4>Palavras dos alertas</h4><p><b>Ficou positiva:</b> não tinha ovos e passou a ter. <b>Subiu muito:</b> aumento forte de ovos. <b>Voltou a zero:</b> deixou de ter ovos.</p></div>
-    <div><h4>Por onde começar</h4><p>1. Veja a faixa colorida do mês. 2. Veja "O que fazer agora". 3. Consulte Aldeias e Zona rural. 4. Gere o relatório do mês em PDF.</p></div></div></details>
+    <div><h4>Para que serve cada aba</h4><p><b>Situação:</b> o risco do mês e o que fazer agora. <b>Onde agir:</b> bairros, ruas, equipes e reincidentes. <b>Mapa:</b> onde estão as armadilhas. <b>Aldeias</b> e <b>Zona rural:</b> cada uma separada. <b>Análise anual</b> e <b>Histórico:</b> evolução no tempo. <b>WhatsApp:</b> textos e imagens prontos.</p></div><div><h4>Por onde começar</h4><p>1. Em Situação, veja a faixa colorida. 2. Leia "O que fazer agora". 3. Em Onde agir, veja os bairros com mais ovos. 4. Gere o relatório executivo (2 páginas) pelo botão verde do topo.</p></div></div></details>
   <p class="intro" id="introAba"></p>
   <div class="tab" id="tab-resumo">
   <section id="faixa-risco"></section>
@@ -70,19 +70,19 @@
 
 
 
-<script src="assets/vendor/leaflet.js?v=e704d7d7"></script>
-<script src="assets/vendor/leaflet-heat.js?v=e704d7d7"></script>
-<script src="assets/js/boot.js?v=e704d7d7"></script>
-<script src="assets/js/gestao/01-base.js?v=e704d7d7"></script>
-<script src="assets/js/gestao/02-anual-focos.js?v=e704d7d7"></script>
-<script src="assets/js/gestao/03-alertas-hist.js?v=e704d7d7"></script>
-<script src="assets/js/gestao/04-imprimir.js?v=e704d7d7"></script>
-<script src="assets/js/gestao/05-whatsapp.js?v=e704d7d7"></script>
+<script src="assets/vendor/leaflet.js?v=ada14098"></script>
+<script src="assets/vendor/leaflet-heat.js?v=ada14098"></script>
+<script src="assets/js/boot.js?v=ada14098"></script>
+<script src="assets/js/gestao/01-base.js?v=ada14098"></script>
+<script src="assets/js/gestao/02-anual-focos.js?v=ada14098"></script>
+<script src="assets/js/gestao/03-alertas-hist.js?v=ada14098"></script>
+<script src="assets/js/gestao/04-imprimir.js?v=ada14098"></script>
+<script src="assets/js/gestao/05-whatsapp.js?v=ada14098"></script>
 <script src="assets/js/gestao/05b-zap-imagem.js?v=0"></script>
 <script src="assets/js/gestao/05c-aldeias.js?v=0"></script>
 <script src="assets/js/gestao/05d-faixa-agora.js?v=0"></script>
 <script src="assets/js/gestao/05e-analises.js?v=0"></script>
 <script src="assets/js/gestao/05f-tabelas.js?v=0"></script>
-<script src="assets/js/gestao/06-extras.js?v=e704d7d7"></script>
+<script src="assets/js/gestao/06-extras.js?v=ada14098"></script>
 </body>
 </html>

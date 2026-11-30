@@ -67,3 +67,5 @@ const INTRO_ABA={resumo:'Situação do mês: o risco está baixo, médio ou alto
   hist:'Histórico: escolha uma ovitrampa para ver quantos ovos ela teve em cada mês.',zap:'Resumo para WhatsApp: texto e imagens prontos para enviar. Copie o texto ou baixe a imagem.'};
 function introAba(a){ const e=$('introAba'); if(e) e.textContent=INTRO_ABA[a]||''; }
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>introAba(b.dataset.t))); introAba('resumo');
+/* celular: filtros de equipe começam recolhidos, para a situação do mês aparecer logo na primeira tela */
+if(window.innerWidth<=700){ try{ if(localStorage.getItem('ovEqEsc')===null) localStorage.setItem('ovEqEsc','1'); }catch(e){} }
