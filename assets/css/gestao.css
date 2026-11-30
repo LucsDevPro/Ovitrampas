@@ -458,3 +458,14 @@ html[data-tema=escuro] .dest{background:#131d30;border-color:#243551}html[data-t
 html[data-tema=escuro] .vermais{background:#16294a;border-color:#2d4a7a;color:#8fc4f2}
 @media print{.vermais{display:none}.tw.rec tbody tr.ocul{display:table-row}}
 @media print{#relat .duas{grid-template-columns:1fr 1fr!important;gap:8px}#relat .cx{padding:8px 10px}#relat h2{margin:10px 0 6px}#relat .tw td:nth-child(n+3):not(:last-child){padding-right:4px}#relat svg{max-height:210px}#relat .tw td,#relat .tw th{padding:5px 8px}#relat .barr{display:none}}
+/* cabeçalho enxuto: 3 ações principais + "Mais opções" */
+.top .acoes{flex-wrap:wrap;gap:8px;position:relative}
+.maisbt{position:relative}.maisbt summary{list-style:none;cursor:pointer;border:1.5px solid #9fb3d1;color:#00215c;background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:12.5px}
+.maisbt summary::-webkit-details-marker{display:none}.maisbt[open] summary{background:#00215c;color:#fff}
+.maisbox{position:absolute;right:0;top:calc(100% + 8px);z-index:60;background:#fff;border:1px solid #dbe4ef;border-radius:14px;padding:12px;box-shadow:0 12px 30px rgba(0,26,71,.22);display:flex;flex-direction:column;gap:8px;min-width:230px}
+.maisbox button,.maisbox .bt,.maisbox label{width:100%;text-align:left;box-sizing:border-box;color:#00215c!important;background:#f4f8fc!important;border:1px solid #dbe4ef!important;border-radius:10px;padding:9px 12px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none}
+.maisbox label{display:flex!important}
+html[data-tema=escuro] .maisbt summary{background:#131d30;color:#cfe0f7;border-color:#2d4a7a}html[data-tema=escuro] .maisbox{background:#131d30;border-color:#243551}html[data-tema=escuro] .maisbox button,html[data-tema=escuro] .maisbox .bt,html[data-tema=escuro] .maisbox label{color:#dbe7fa!important;background:#1a2942!important;border-color:#2d4a7a!important}
+@media(max-width:700px){.top .acoes{flex-basis:100%;justify-content:flex-start}.maisbox{left:0;right:auto}}
+.top{overflow:visible!important;z-index:40}.top::before,.top::after{pointer-events:none}
+@media(min-width:701px){.tabs{display:flex;width:100%;box-sizing:border-box;gap:2px;padding:6px}.tabs button{flex:1 1 auto;padding:9px 10px;font-size:13px;white-space:nowrap;text-align:center}}
