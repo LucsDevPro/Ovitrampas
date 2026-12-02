@@ -42,7 +42,7 @@ def versao_atual():
 
 
 def arquivos_do_sistema():
-    lista = ['index.html', 'gestao.html', 'sw.js']
+    lista = ['index.html', 'gestao.html', 'publico.html', 'sw.js']
     for pasta in PASTAS:
         for r, _, fs in os.walk(os.path.join(RAIZ, pasta)):
             for f in fs:

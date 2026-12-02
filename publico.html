@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#002868">
+<title>Dengue em Ponta Porã · situação das armadilhas (ovitrampas)</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<style>
+:root{--navy:#00215c;--blue:#0066a8;--mute:#4a5f7a;--line:#dbe4ef;--bg:#f2f5fa;--g:#1e9e3e;--y:#d98a00;--r:#e60026}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#14263f;font-family:var(--font,'Bricolage Grotesque',system-ui,sans-serif);line-height:1.5}
+header{background:linear-gradient(115deg,#06173a,#0a2145 55%,#103a73);color:#fff;padding:18px 20px 22px}
+.w{max-width:980px;margin:0 auto;padding:0 16px}header .w{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header img{height:54px;background:#fff;border-radius:10px;padding:4px 8px}header h1{margin:0;font-family:var(--font-d,inherit);font-size:clamp(20px,3.6vw,30px);line-height:1.15}header p{margin:4px 0 0;color:#b8c7de;font-size:14px}
+main{padding:22px 0 40px}section{margin-top:26px}h2{font-family:var(--font-d,inherit);font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 1px 2px rgba(0,26,71,.05)}
+.risco{display:flex;gap:24px;align-items:center;flex-wrap:wrap;border-left:10px solid var(--fc)}
+.risco .n{font-family:var(--font-d,inherit);font-size:clamp(46px,9vw,76px);line-height:1;color:var(--fc)}.risco .n small{display:block;font-family:inherit;font-size:14px;color:var(--mute);font-weight:700}
+.risco .t{flex:1;min-width:240px}.selo{display:inline-block;color:#fff;font-weight:800;padding:4px 14px;border-radius:999px;font-size:14px;background:var(--fc)}
+.risco p{margin:8px 0 0;font-size:17px}.nota{color:var(--mute);font-size:14px}
+.dicas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.dica{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}.dica i{font-style:normal;font-size:26px}.dica b{display:block;color:var(--navy)}.dica span{font-size:14px;color:var(--mute)}
+.bairros{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.b{background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:10px 14px}.b b{display:block;font-size:15px;color:var(--navy)}.b .bar{height:8px;background:#e8eef6;border-radius:6px;margin:7px 0 4px;overflow:hidden}.b .bar i{display:block;height:100%;background:var(--c);border-radius:6px}.b small{color:var(--mute);font-weight:700;font-size:13px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:0 0 12px;font-weight:700}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:13px}
+@media(max-width:560px){header img{height:44px}}
+</style>
+</head>
+<body>
+<header><div class="w"><img src="assets/img/logo-2x.png" alt="Prefeitura Municipal de Ponta Porã"><div><h1>Dengue em Ponta Porã</h1><p>Situação das armadilhas do mosquito (ovitrampas) · SEV - Setor de endemias e vetores</p></div></div></header>
+<main class="w" id="conteudo"><p class="nota">Carregando…</p></main>
+<footer><div class="w">Fonte: contagem mensal de ovos em armadilhas (ovitrampas) instaladas pela SEV - Setor de endemias e vetores, Prefeitura de Ponta Porã/MS. Esta página mostra o nível de risco por bairro e não identifica endereços de armadilhas. <span id="atual"></span></div></footer>
+<script>
+(async function(){
+const $=id=>document.getElementById(id), J=u=>fetch(u,{cache:'no-cache'}).then(r=>r.json());
+const FAIXAS=[{id:'baixo',max:20,cor:'#1e9e3e',rot:'Risco baixo',ic:'▼'},{id:'medio',max:40,cor:'#d98a00',rot:'Risco médio',ic:'◆'},{id:'alto',max:101,cor:'#e60026',rot:'Risco alto',ic:'▲'}];
+const nome=n=>n.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/ D([aeo]s?) /g,' d$1 ').replace(/\b(I{1,3}|Iv|V)\b/g,m=>m.toUpperCase()).replace(/P\.p\./,'P.P.');
+const faixa=p=>FAIXAS.find(f=>p<f.max)||FAIXAS[2];
+const f1=v=>(Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const FRASE=p=>p<20?'poucas armadilhas encontraram ovos do mosquito. A situação está sob controle, mas a prevenção deve continuar.':p<40?'cerca de 3 em cada 10 armadilhas encontraram ovos. É um sinal de atenção: o mosquito está presente em vários pontos.':'mais de 4 em cada 10 armadilhas encontraram ovos. O mosquito está muito presente: cada casa precisa fazer a sua parte.';
+try{
+  const [man,ag]=await Promise.all([J('data/manifest.json'),J('data/agentes.json')]); const d=await J('data/'+man.ano_atual+'.json');
+  const M=d.meses, i=M.length-1, mes=s=>{const[a,m]=s.split('-');return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+m-1]+'/'+a.slice(2);}, mesL=s=>{const[a,m]=s.split('-');return new Date(+a,+m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});};
+  const val=(ids,k)=>{let n=0,pos=0;ids.forEach(id=>{const v=(d.serie[id]||[])[k];if(v===null||v===undefined)return;n++;if(v>0)pos++;});return n?100*pos/n:null;};
+  const area=new Map(); let todos=[],rural=[];
+  ag.agentes.forEach(a=>{const ids=[];for(let x=a.ini;x<=a.fim;x++)ids.push(String(x));todos.push(...ids);if(!a.equipe)rural.push(...ids);else{const e=area.get(a.area)||[];e.push(...ids);area.set(a.area,e);}});
+  const malha=todos.filter(x=>!rural.includes(x)); const ip=val(malha,i), ipA=i>0?val(malha,i-1):null, f=faixa(ip);
+  const var_=ipA===null?'':Math.abs(ip-ipA)<.5?'A situação ficou estável desde o mês anterior.':ip>ipA?`O risco <b>subiu</b> desde o mês anterior (era ${f1(ipA)}%).`:`O risco <b>caiu</b> desde o mês anterior (era ${f1(ipA)}%).`;
+  /* gráfico */
+  const serie=M.map((_,k)=>val(malha,k)), W=640,H=150,mx=Math.max(60,Math.ceil(Math.max(...serie.filter(x=>x!==null))/10)*10+5),Y=p=>H-(p/mx)*H+10,X=k=>k*(W/M.length)+W/M.length/2;
+  const pts=serie.map((p,k)=>p===null?null:[X(k),Y(p),p]).filter(Boolean);
+  const band=(a,b,c)=>`<rect x="0" y="${Y(Math.min(b,mx))}" width="${W}" height="${Y(a)-Y(Math.min(b,mx))}" fill="${c}" opacity=".13"/>`;
+  const svg=`<svg viewBox="0 0 ${W} ${H+34}" width="100%" role="img" aria-label="Evolução do risco mês a mês">${band(0,20,'#1e9e3e')}${band(20,40,'#d98a00')}${band(40,mx,'#e60026')}<polyline fill="none" stroke="#00215c" stroke-width="3" points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${faixa(p[2]).cor}" stroke="#00215c" stroke-width="2"/><text x="${p[0]}" y="${p[1]-10}" text-anchor="middle" font-size="12" font-weight="800" fill="#00215c">${Math.round(p[2])}%</text>`).join('')}${M.map((m,k)=>`<text x="${X(k)}" y="${H+28}" text-anchor="middle" font-size="12" font-weight="700" fill="#4a5f7a">${mes(m)}</text>`).join('')}</svg>`;
+  /* bairros */
+  const B=[...area.entries()].map(([n,ids])=>({n,p:val(ids,i)})).filter(x=>x.p!==null).sort((a,b)=>b.p-a.p);
+  const bairros=B.map(x=>{const f=faixa(x.p);return `<div class="b" style="--c:${f.cor}"><b>${nome(x.n)}</b><div class="bar"><i style="width:${Math.min(100,x.p)}%"></i></div><small>${f.ic} ${f.rot} · ${Math.round(x.p)}% das armadilhas com ovos</small></div>`;}).join('');
+  /* aldeias e zona rural */
+  const alde={'Aldeia Lima Campo':[],'Aldeia Kokue-i':[]};
+  Object.keys(d.extras||{}).forEach(id=>{const n=parseInt(id,10);if(/\sAK$/i.test(id)||(n>=577&&n<=581))alde['Aldeia Kokue-i'].push(id);else if(/\sAl$/i.test(id)||(n>=562&&n<=576))alde['Aldeia Lima Campo'].push(id);});
+  const ex=id=>((d.extras[id]||{}).serie||[])[i];
+  const locais=[['Zona rural',val(rural,i)]];Object.entries(alde).forEach(([n,ids])=>{let c=0,p=0;ids.forEach(id=>{const v=ex(id);if(v===null||v===undefined)return;c++;if(v>0)p++;});if(c)locais.push([n,100*p/c]);});
+  const loc=locais.filter(x=>x[1]!==null).map(([n,p])=>{const f=faixa(p);return `<div class="b" style="--c:${f.cor}"><b>${n}</b><div class="bar"><i style="width:${Math.min(100,p)}%"></i></div><small>${f.ic} ${f.rot} · ${Math.round(p)}% das armadilhas com ovos</small></div>`;}).join('');
+  $('conteudo').innerHTML=`
+  <section style="margin-top:0"><div class="card risco" style="--fc:${f.cor}"><div class="n">${f1(ip)}%<small>das armadilhas tinham ovos · ${mesL(M[i])}</small></div><div class="t"><span class="selo">${f.ic} ${f.rot}</span><p><b>Na prática:</b> ${FRASE(ip)}</p><p class="nota">${var_}</p></div></div>
+    <p class="nota" style="margin-top:8px">As ovitrampas são armadilhas que atraem o mosquito <i>Aedes aegypti</i> (da dengue, zika e chikungunya) para colocar ovos. Quanto mais armadilhas com ovos, mais mosquitos na região.</p></section>
+  <section><h2>O que você pode fazer</h2><div class="dicas">
+    <div class="dica"><i>🪣</i><div><b>Elimine água parada</b><span>Pratos de plantas, baldes, pneus, garrafas, calhas e lajes.</span></div></div>
+    <div class="dica"><i>🧴</i><div><b>Tampe e vede</b><span>Caixas d'água, tonéis e cisternas devem ficar sempre fechados.</span></div></div>
+    <div class="dica"><i>🗓️</i><div><b>Faça a limpeza toda semana</b><span>O ovo vira mosquito em cerca de 7 dias. Vistorie o quintal 1 vez por semana.</span></div></div>
+    <div class="dica"><i>🏠</i><div><b>Receba o agente de endemias</b><span>Abra a porta: a visita ajuda a proteger a sua família e a vizinhança.</span></div></div></div></section>
+  <section><h2>Como a situação evoluiu</h2><div class="card">${svg}<p class="nota" style="margin:8px 0 0">As faixas de cor ao fundo: verde = risco baixo (até 20%), amarelo = médio (20% a 40%), vermelho = alto (40% ou mais).</p></div></section>
+  <section><h2>Situação por bairro · ${mesL(M[i])}</h2><p class="leg"><span style="color:#1e9e3e">▼ Risco baixo</span><span style="color:#d98a00">◆ Risco médio</span><span style="color:#e60026">▲ Risco alto</span></p><div class="bairros">${bairros}</div></section>
+  <section><h2>Zona rural e aldeias</h2><div class="bairros">${loc}</div></section>`;
+  $('atual').textContent='Dados atualizados em '+new Date(man.atualizado).toLocaleDateString('pt-BR')+'.';
+}catch(e){ $('conteudo').innerHTML='<p class="nota">Não foi possível carregar os dados agora. Tente novamente em instantes.</p>'; }
+})();
+</script>
+</body>
+</html>
